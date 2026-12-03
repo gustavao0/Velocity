@@ -1,0 +1,233 @@
+/* Estrutura geral: mantém o Footer sempre no final da tela */
+.app-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Compensa a altura da Navbar fixa para o conteúdo não ficar escondido atrás dela */
+.page-main {
+  flex: 1;
+  padding-top: var(--navbar-height);
+}
+
+.page-section {
+  padding-block: var(--space-16);
+}
+
+.page-eyebrow {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  border-left: 2px solid var(--color-accent);
+  padding-left: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.page-title {
+  font-size: var(--text-hero);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: var(--space-6);
+}
+
+.page-heading {
+  font-size: var(--text-2xl);
+  margin-bottom: var(--space-4);
+}
+
+.page-lead {
+  max-width: 58ch;
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+  line-height: 1.65;
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+
+/* Botões no padrão editorial da Velocity */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem 1.75rem;
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.btn-primary {
+  background-color: var(--color-accent);
+  color: var(--color-text);
+  border: 1px solid var(--color-accent);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+}
+
+.btn-outline:hover {
+  background-color: var(--color-surface-elevated);
+  border-color: var(--color-text);
+}
+
+/* Faixa horizontal com os pilares da Home */
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-8);
+  padding-top: var(--space-12);
+  margin-top: var(--space-16);
+  border-top: 1px solid var(--color-border);
+}
+
+.pillar-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pillar-index {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  letter-spacing: 0.18em;
+  color: var(--color-accent);
+}
+
+.pillar-title {
+  font-size: var(--text-xl);
+}
+
+.pillar-text {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Blocos honestos para áreas que receberão mídia ou API nas próximas fases */
+.stage-placeholder {
+  margin-top: var(--space-12);
+  padding: var(--space-12) var(--space-8);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.stage-status {
+  width: fit-content;
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+}
+
+/* Estrutura visual base do Configurador */
+.config-layout {
+  margin-top: var(--space-12);
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.config-viewport {
+  aspect-ratio: 16 / 9;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.config-panel {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.config-category-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.config-category-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+}
+
+.config-category-tag {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* Bloco de leitura da página Sobre */
+.about-grid {
+  margin-top: var(--space-12);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-8);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-border);
+}
+
+.about-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.about-block p {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 900px) {
+  .pillars-grid,
+  .config-layout,
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-section {
+    padding-block: var(--space-12);
+  }
+}
