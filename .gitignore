@@ -1,0 +1,25 @@
+# Dependências pesadas (são recriadas com npm install, nunca vão para o Git)
+node_modules/
+
+# Versão final gerada para colocar o site no ar
+dist/
+build/
+
+# Variáveis de ambiente e segredos (chaves e senhas nunca entram no Git)
+.env
+.env.local
+.env.*.local
+
+# Bancos de dados locais (para quando chegarmos na fase de persistência)
+*.sqlite
+*.sqlite3
+*.db
+
+# Pasta reservada para vídeos ou modelos 3D pesados antes de otimizar
+midia-bruta/
+
+# Arquivos temporários do Windows, editores e logs de erro
+npm-debug.log*
+Thumbs.db
+Desktop.ini
+.DS_Store
