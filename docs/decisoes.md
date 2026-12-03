@@ -5,12 +5,14 @@ Status possíveis: `confirmada` | `provisória` | `aberta`
 ## Arquitetura e Tecnologia
 - **Frontend em React + Vite + JavaScript:** `confirmada` — leve, rápido e direto para aprender.
 - **Estilização em CSS puro com variáveis globais:** `confirmada` — sem Tailwind ou Bootstrap.
+- **Roteamento com `react-router-dom`:** `confirmada` — instalado e operando nas rotas principais.
 - **Estrutura separada (`client/` e `server/`):** `confirmada` — organiza frontend e API sem misturar dependências.
 - **Backend em Node.js + Express (Fase 2):** `provisória` — começa servindo JSON local antes de usar banco de dados.
-- **Banco de dados futuro (SQLite):** `provisória` — arquivo único sem servidor extra, ideal para 8 GB de RAM (a validar na Fase 7).
+- **Banco de dados futuro (PostgreSQL):** `confirmada` — já instalado e configurado no ambiente local; será integrado na Fase 7.
 - **Bibliotecas de animação e 3D:** `confirmada (não autorizadas por padrão)` — usar CSS nativo primeiro; qualquer dependência exige aprovação prévia.
 
-## Fluxo de Trabalho
+## Identidade e Fluxo de Trabalho
+- **Tipografia (`Space Grotesk` + `Plus Jakarta Sans`):** `confirmada` — aprovada após teste visual no navegador.
 - **Idioma da interface:** `provisória` — Português do Brasil (PT-BR).
 - **Padrão de commits:** `provisória` — Português com prefixos (`feat:`, `fix:`, `style:`, `docs:`, `chore:`).
 

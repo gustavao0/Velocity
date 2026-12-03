@@ -1,17 +1,12 @@
 # Estado Atual — Velocity
 
-## Ponto de partida
-- Projeto iniciado do zero em estrutura full stack (`client/`, `server/`, `docs/`).
-- Repositório protegido com `.gitignore` desde o primeiro commit.
+## O que já funciona (Fase 1 concluída)
+- Aplicação React + Vite configurada em `client/` e iniciável via `npm run dev` ou `iniciar.bat`.
+- Direção de arte documentada (`docs/direcao-de-arte.md`) e variáveis CSS globais ativas (`client/src/styles/variables.css`).
+- Tipografia gratuita carregada (`Space Grotesk` + `Plus Jakarta Sans`).
+- `Navbar` responsiva (desktop e mobile), `Footer` conceitual e rotas reais com `react-router-dom` (`/`, `/collection`, `/vehicle/:slug`, `/configurator`, `/about` e página 404).
 
-## Ambiente verificado
-- Sistema: Windows 11 (Core i5 11ª geração, 8 GB de RAM)
-- Editor e terminal: VS Code + PowerShell
-- Ferramentas instaladas: Node.js v26.13.0, npm 11.20.0 e Git 2.56.0 operacionais
-
-## O que já existe
-- Estrutura raiz de pastas criada (`client/`, `server/`, `docs/`).
-- Documentação viva inicial preenchida.
-
-## Próxima entrega
-- Fase 1: criação da aplicação React + Vite em `client/`, variáveis CSS globais da identidade visual, rotas principais e `README.md`.
+## Próxima entrega (Fase 2)
+- Criar o servidor backend mínimo em `server/` com Node.js + Express.
+- Servir marcas e veículos iniciais via API REST lendo JSON local.
+- Conectar a página `Collection` do frontend à API.

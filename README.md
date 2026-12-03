@@ -13,3 +13,22 @@ Velocity/
 ├── docs/            # Decisões técnicas, direção de arte e estado do projeto
 ├── iniciar.bat      # Atalho para iniciar o frontend no Windows
 └── .gitignore
+```
+
+## Como Rodar Localmente (Windows)
+
+### Pré-requisitos
+- Node.js instalado (v20 ou superior)
+
+### Passo a passo
+1. Entre na pasta do frontend e instale as dependências (apenas na primeira vez):
+   ```powershell
+   cd client
+   npm install
+   ```
+2. Inicie o servidor de desenvolvimento:
+   ```powershell
+   npm run dev
+   ```
+   *(Alternativa rápida: dê dois cliques no arquivo `iniciar.bat` na raiz do projeto).*
+3. Acesse no navegador: `http://localhost:5173`
