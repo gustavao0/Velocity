@@ -1,0 +1,183 @@
+/* Barra de filtros por marca */
+.collection-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.filter-chip {
+  padding: 0.6rem 1.25rem;
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition-fast), color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.filter-chip:hover {
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+
+.filter-chip.is-active {
+  color: var(--color-text);
+  background-color: var(--color-surface-elevated);
+  border-color: var(--color-accent);
+}
+
+/* Destaque editorial quando uma marca específica está filtrada */
+.brand-spotlight {
+  margin-top: var(--space-6);
+  padding: var(--space-4) var(--space-6);
+  background-color: var(--color-surface);
+  border-left: 2px solid var(--color-accent);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.brand-spotlight-origin {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.brand-spotlight-text {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+/* Grade de cartões da coleção */
+.vehicles-grid {
+  margin-top: var(--space-8);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-6);
+}
+
+.vehicle-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  transition: border-color var(--transition-fast), transform var(--transition-base);
+}
+
+.vehicle-card:hover {
+  border-color: var(--color-border-strong);
+  transform: translateY(-2px);
+}
+
+/* Quadro reservado para fotografia oficial ou livre */
+.vehicle-card-media {
+  aspect-ratio: 16 / 10;
+  padding: var(--space-4);
+  background: linear-gradient(160deg, #1b1b1b 0%, #0d0d0d 100%);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.vehicle-card-generation {
+  width: fit-content;
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text);
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--color-border-strong);
+}
+
+.vehicle-card-media-note {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.vehicle-card-body {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: var(--space-4);
+}
+
+.vehicle-card-meta {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.vehicle-card-title {
+  font-size: var(--text-2xl);
+  line-height: 1.05;
+}
+
+.vehicle-card-summary {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.vehicle-card-specs {
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.vehicle-spec-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.vehicle-spec-label {
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-family: var(--font-display);
+}
+
+.vehicle-spec-value {
+  color: var(--color-text);
+  text-align: right;
+}
+
+.vehicle-card-link {
+  margin-top: var(--space-2);
+  width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .vehicles-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .vehicles-grid {
+    grid-template-columns: 1fr;
+  }
+}

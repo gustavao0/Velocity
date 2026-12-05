@@ -3,21 +3,21 @@
 Status possíveis: `confirmada` | `provisória` | `aberta`
 
 ## Arquitetura e Tecnologia
-- **Frontend em React + Vite + JavaScript:** `confirmada` — leve, rápido e direto para aprender.
+- **Frontend em React + Vite + JavaScript:** `confirmada` — leve, rápido e claro para aprendizado full stack.
 - **Estilização em CSS puro com variáveis globais:** `confirmada` — sem Tailwind ou Bootstrap.
-- **Roteamento com `react-router-dom`:** `confirmada` — instalado e operando nas rotas principais.
-- **Estrutura separada (`client/` e `server/`):** `confirmada` — organiza frontend e API sem misturar dependências.
-- **Backend em Node.js + Express (Fase 2):** `provisória` — começa servindo JSON local antes de usar banco de dados.
-- **Banco de dados futuro (PostgreSQL):** `confirmada` — já instalado e configurado no ambiente local; será integrado na Fase 7.
-- **Bibliotecas de animação e 3D:** `confirmada (não autorizadas por padrão)` — usar CSS nativo primeiro; qualquer dependência exige aprovação prévia.
+- **Roteamento com `react-router-dom`:** `confirmada` — operando em todas as rotas.
+- **Estrutura separada (`client/` e `server/`):** `confirmada` — mantida (descartada migração para Next.js).
+- **Backend em Node.js + Express + CORS:** `confirmada` — servindo JSON local na Fase 2, preparado para migrar ao PostgreSQL na Fase 7.
+- **Inicializador unificado (`dev.mjs` + `iniciar.bat`):** `confirmada` — sobe front e back em um único terminal sem pacotes extras.
+- **Banco de dados futuro (PostgreSQL):** `confirmada` — reservado para a Fase 7.
+- **Visualizador interativo 3D / 360° (estratégia híbrida):** `provisória` — carregar no máximo 1 modelo por vez sob demanda para preservar 8 GB de RAM; bibliotecas 3D (como Three.js) exigem autorização explícita na Fase 3.
 
 ## Identidade e Fluxo de Trabalho
-- **Tipografia (`Space Grotesk` + `Plus Jakarta Sans`):** `confirmada` — aprovada após teste visual no navegador.
-- **Idioma da interface:** `provisória` — Português do Brasil (PT-BR).
-- **Padrão de commits:** `provisória` — Português com prefixos (`feat:`, `fix:`, `style:`, `docs:`, `chore:`).
+- **Tipografia (`Space Grotesk` + `Plus Jakarta Sans`):** `confirmada`.
+- **Idioma da interface:** `confirmada` — Português do Brasil (PT-BR).
+- **Padrão de commits:** `confirmada` — Português com prefixos (`feat:`, `fix:`, `style:`, `docs:`, `chore:`).
 
 ## Produto e Coleção
-- **Estratégia do Configurador:** `confirmada` — começar pelo Nível 1 (estado real + imagens/camadas honestas), sem prometer 3D sem ativos licenciados.
-- **Veículo piloto:** `aberta` — escolher entre Porsche 911 GT3 (992), Ferrari 812 GTS ou Nissan GT-R (R35).
-- **Versões exatas da coleção:** `aberta` — validar em fonte oficial antes de cadastrar fichas técnicas.
-- **Fontes de mídia legítima (fotos/vídeos):** `aberta` — usar placeholders honestos até termos ativos licenciados.
+- **Catálogo oficial (8 veículos / 7 marcas):** `confirmada` — Porsche 911 GT3 (992), Ferrari 812 GTS, Lamborghini Aventador SVJ, Toyota SW4, Toyota GR Supra (A90), BMW X6 (G06), Mercedes-AMG SL 63 (R232) e Audi RS 7 (C8).
+- **Veículo piloto (Fase 3):** `aberta` — escolher 1 dos 8 modelos oficiais para estrear a experiência visual, animações e visualizador interativo.
+- **Fontes de mídia e modelos 3D legítimos:** `aberta` — reunir imagens com licença livre/oficial e modelos `.glb` leves (< 15 MB) ou sequências 360°.

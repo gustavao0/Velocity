@@ -1,6 +1,6 @@
 # Velocity
 
-Plataforma automotiva digital multimarcas com apresentação editorial, exploração de modelos e configurador visual modular.
+Plataforma automotiva digital multimarcas com apresentação editorial, catálogo alimentado por API REST e configurador visual modular.
 
 > **Aviso conceitual:** Este é um projeto de portfólio e estudo sem fins comerciais. A Velocity não comercializa veículos reais; marcas, nomes e modelos citados pertencem a seus respectivos proprietários, sem afiliação oficial.
 
@@ -8,10 +8,11 @@ Plataforma automotiva digital multimarcas com apresentação editorial, explora�
 
 ```text
 Velocity/
-├── client/          # Frontend em React + Vite + CSS puro
-├── server/          # Backend em Node.js + Express (a partir da Fase 2)
+├── client/          # Frontend em React + Vite + CSS puro (porta 5173)
+├── server/          # Backend em Node.js + Express + dados JSON (porta 3001)
 ├── docs/            # Decisões técnicas, direção de arte e estado do projeto
-├── iniciar.bat      # Atalho para iniciar o frontend no Windows
+├── dev.mjs          # Script nativo Node.js que inicia API e Frontend juntos
+├── iniciar.bat      # Atalho em 1 clique no Windows para rodar o sistema completo
 └── .gitignore
 ```
 
@@ -20,15 +21,28 @@ Velocity/
 ### Pré-requisitos
 - Node.js instalado (v20 ou superior)
 
-### Passo a passo
-1. Entre na pasta do frontend e instale as dependências (apenas na primeira vez):
+### Instalação (apenas na primeira vez)
+1. Instale as dependências do frontend:
    ```powershell
    cd client
    npm install
    ```
-2. Inicie o servidor de desenvolvimento:
+2. Instale as dependências do backend:
    ```powershell
-   npm run dev
+   cd ..\server
+   npm install
    ```
-   *(Alternativa rápida: dê dois cliques no arquivo `iniciar.bat` na raiz do projeto).*
-3. Acesse no navegador: `http://localhost:5173`
+
+### Execução (Frontend + Backend juntos)
+- **Atalho rápido:** dê dois cliques em `iniciar.bat` na raiz do projeto (inicia a API e o site em uma única janela e abre `http://localhost:5173`).
+- **Pelo terminal do VS Code (na raiz `Velocity`):**
+  ```powershell
+  node dev.mjs
+  ```
+  *(Use `Ctrl + C` para encerrar os dois servidores ao mesmo tempo).*
+
+## Rotas Principais da API (`http://localhost:3001`)
+- `GET /api/health` — status de funcionamento do servidor
+- `GET /api/brands` — lista das 7 fabricantes da coleção
+- `GET /api/vehicles` — lista dos 8 veículos oficiais (aceita filtro `?brand=slug`)
+- `GET /api/vehicles/:slug` — detalhes individuais de um veículo

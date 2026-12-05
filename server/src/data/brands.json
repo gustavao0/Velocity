@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "porsche",
+    "name": "Porsche",
+    "origin": "Stuttgart, Alemanha",
+    "identity": "Precisão de pista, motores boxer e evolução contínua de engenharia funcional."
+  },
+  {
+    "slug": "ferrari",
+    "name": "Ferrari",
+    "origin": "Maranello, Itália",
+    "identity": "Tradição em motores de giro alto, escultura aerodinâmica e herança de competição."
+  },
+  {
+    "slug": "lamborghini",
+    "name": "Lamborghini",
+    "origin": "Sant'Agata Bolognese, Itália",
+    "identity": "Design extremo em cunha, aerodinâmica ativa e motores aspirados de impacto visceral."
+  },
+  {
+    "slug": "toyota",
+    "name": "Toyota",
+    "origin": "Toyota City, Japão",
+    "identity": "Da robustez fora de estrada à divisão Gazoo Racing voltada ao prazer de dirigir."
+  },
+  {
+    "slug": "bmw",
+    "name": "BMW",
+    "origin": "Munique, Alemanha",
+    "identity": "Dinâmica esportiva, motores em linha e V8 biturbo aliados à presença marcante."
+  },
+  {
+    "slug": "mercedes-amg",
+    "name": "Mercedes-AMG",
+    "origin": "Affalterbach, Alemanha",
+    "identity": "Motores montados artesanalmente sob a filosofia 'One Man, One Engine' e luxo de alta performance."
+  },
+  {
+    "slug": "audi",
+    "name": "Audi",
+    "origin": "Ingolstadt, Alemanha",
+    "identity": "Tração integral quattro, design técnico preciso e desempenho discreto de longa distância."
+  }
+]
