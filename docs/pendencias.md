@@ -1,12 +1,11 @@
 # Pendências — Velocity
 
-## Depende de decisão e referências
-1. Analisar o vídeo de referência do site da Porsche para definir o estilo de animações, rolagem e integração de imagens.
-2. Escolher qual dos **8 veículos oficiais** será o **veículo piloto** da Fase 3.
-3. Selecionar imagens de alta definição (com licença livre ou permissão) e o primeiro modelo `.glb` otimizado (ou sequência 360°) para o veículo piloto.
-4. Confirmar a autorização de pacotes caso optemos por Three.js / React Three Fiber no visualizador 3D da Fase 3.
+## Pendências Estruturais do Sistema (Fases 4 e 5)
+1. **Fase 4:** Criar rotas de persistência no backend para salvar configurações personalizadas de cada veículo e integrá-las ao `Configurator`.
+2. **Fase 5:** Atualizar a página `About` com a arquitetura completa do projeto e seção profissional de apresentação/contato.
 
-## Próximas tarefas técnicas (Fase 3)
-1. Aplicar imagens reais nos cartões da `Collection` e no palco da `VehicleDetails`.
-2. Implementar animações editoriais suaves e responsivas (CSS nativo / IntersectionObserver antes de qualquer biblioteca pesada).
-3. Construir o componente reutilizável de visualização interativa (3D com troca de pintura / 360°) no veículo piloto e depois expandir para os outros 7 modelos.
+## Revisão Pesada de Design, Mídia e 3D Real (Pós-Configuração Geral)
+1. **Substituição dos manequins 3D paramétricos:** instalar modelos `.glb` automotivos reais (ou sequências 360° oficiais de estúdio) na pasta individual de cada um dos 8 veículos (`client/public/media/<slug>/`).
+2. **Curadoria de fotografia e vídeo:** substituir as fotos genéricas iniciais por recortes de estúdio em fundo transparente (`profile.png`) e vídeos curtos (`hover.mp4` / `hero.mp4`) sem cortes inadequados.
+3. **Áudio real dos motores:** adicionar gravações reais (`engine.mp3`) na pasta de cada veículo, eliminando o som sintetizado provisório.
+4. **Refinamento de UI e Animações (Comparativo Porsche/Ferrari):** implementar rolete mecânico real nos dígitos do odômetro e ajustar espaçamentos, tipografia e transições conforme o vídeo comparativo de revisão.

@@ -1,0 +1,263 @@
+.porsche-card {
+  background-color: #121316;
+  color: #f5f6f8;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease;
+}
+
+.porsche-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--vehicle-accent, #d5001c);
+  box-shadow: 0 26px 54px rgba(0, 0, 0, 0.28);
+}
+
+.porsche-card-stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #2a2e37 0%, #0d0e11 78%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.1rem 1.25rem;
+  text-decoration: none;
+  color: #ffffff;
+}
+
+.porsche-card-img,
+.porsche-card-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.05) saturate(1.04);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.porsche-card:hover .porsche-card-img {
+  transform: scale(1.06);
+}
+
+.porsche-card-video {
+  opacity: 0;
+  z-index: 1;
+}
+
+.porsche-card.is-hovered .porsche-card-video {
+  opacity: 1;
+}
+
+.porsche-card-studio-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 45%, var(--vehicle-accent, #d5001c) -60%, #101216 72%);
+}
+
+.porsche-card-watermark {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 3.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.12);
+}
+
+.porsche-card-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 9, 12, 0.58) 0%,
+    rgba(8, 9, 12, 0.08) 45%,
+    rgba(8, 9, 12, 0.88) 100%
+  );
+}
+
+.porsche-card-top-badges,
+.porsche-card-stage-heading {
+  position: relative;
+  z-index: 3;
+}
+
+.porsche-card-top-badges {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.porsche-badge-pill {
+  padding: 0.25rem 0.65rem;
+  border-radius: 4px;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: rgba(12, 13, 16, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.porsche-badge-pill.is-subtle {
+  color: #cfd4dc;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.porsche-card-brand {
+  display: block;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #d8dde6;
+}
+
+.porsche-card-model {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.05;
+  margin-top: 0.15rem;
+  color: #ffffff;
+}
+
+.porsche-card-content {
+  padding: 1.35rem 1.4rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  flex: 1;
+}
+
+.porsche-card-tagline {
+  font-size: 0.88rem;
+  color: #aeb4bf;
+  line-height: 1.55;
+  min-height: 2.75em;
+}
+
+.porsche-card-telemetry {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.telemetry-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.telemetry-number {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.telemetry-caption {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b929e;
+}
+
+.porsche-card-paints {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.paints-swatches {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.paint-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.paint-dot:hover {
+  transform: scale(1.16);
+}
+
+.paint-dot.is-selected {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22);
+  transform: scale(1.14);
+}
+
+.paints-label {
+  font-size: 0.72rem;
+  color: #c5cad3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.porsche-card-actions {
+  margin-top: auto;
+  padding-top: 0.25rem;
+  display: grid;
+  grid-template-columns: 1.2fr 0.9fr;
+  gap: 0.65rem;
+}
+
+.porsche-btn-primary,
+.porsche-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.72rem 0.9rem;
+  border-radius: 6px;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 0.73rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.porsche-btn-primary {
+  background-color: #ffffff;
+  color: #0e0f12;
+}
+
+.porsche-btn-primary:hover {
+  background-color: #e2e5ea;
+}
+
+.porsche-btn-secondary {
+  background-color: transparent;
+  color: #f5f6f8;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.porsche-btn-secondary:hover {
+  border-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.06);
+}

@@ -1,111 +1,1132 @@
-.vehicle-back-link {
-  display: inline-flex;
+/* =========================================================
+   DESIGN EDITORIAL ALEMÃO (ESTILO PORSCHE 911 GT3)
+   Sem caixas artificiais: tipografia limpa, fios de 1px e contraste puro
+   ========================================================= */
+
+.gt-page {
+  width: 100%;
+}
+
+.gt-status-screen {
+  min-height: 70vh;
+  display: flex;
   align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-6);
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
+  padding: 5rem 0;
+  background-color: #0a0a0c;
+  color: #f5f6f8;
+}
+
+.gt-kicker {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 0.78rem;
+  font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-text-muted);
-  transition: color var(--transition-fast);
+  color: #8f96a3;
+  margin-bottom: 0.75rem;
 }
 
-.vehicle-back-link:hover {
-  color: var(--color-text);
+.gt-status-title {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
 }
 
-.vehicle-header-row {
+.gt-body-copy {
+  max-width: 58ch;
+  color: #a5acb8;
+  line-height: 1.65;
+  margin-bottom: 2rem;
+}
+
+/* Botões retos e sóbrios padrão Porsche */
+.gt-cta-group {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.gt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.88rem 1.55rem;
+  border-radius: 4px;
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+}
+
+.gt-btn-solid-light {
+  background-color: #ffffff;
+  color: #0a0a0c;
+  border-color: #ffffff;
+}
+
+.gt-btn-solid-light:hover {
+  background-color: #dfe2e7;
+  border-color: #dfe2e7;
+}
+
+.gt-btn-hairline-light {
+  background-color: transparent;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+.gt-btn-hairline-light:hover {
+  border-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.gt-btn-solid-dark {
+  background-color: #0e0f12;
+  color: #ffffff;
+  border-color: #0e0f12;
+}
+
+.gt-btn-solid-dark:hover {
+  background-color: #272a30;
+  border-color: #272a30;
+}
+
+.gt-btn-hairline-dark {
+  background-color: transparent;
+  color: #0e0f12;
+  border-color: rgba(14, 15, 18, 0.28);
+}
+
+.gt-btn-hairline-dark:hover {
+  border-color: #0e0f12;
+  background-color: rgba(14, 15, 18, 0.05);
+}
+
+.gt-full-width {
+  width: 100%;
+}
+
+/* =========================================================
+   SUB-BARRA FIXA DO MODELO (STICKY SUBNAV)
+   ========================================================= */
+.gt-subnav {
+  position: sticky;
+  top: var(--subnav-top, 64px);
+  z-index: 50;
+  background-color: var(--atmo-pill-bg, rgba(14, 15, 18, 0.86));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--atmo-border, rgba(255, 255, 255, 0.1));
+  transition: top 0.25s ease, background-color 0.55s ease, border-color 0.45s ease;
+}
+
+.gt-subnav-inner {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: 1.25rem;
 }
 
-.vehicle-generation-badge {
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-text);
-  padding: 0.35rem 0.85rem;
-  border: 1px solid var(--color-border-strong);
-  background-color: var(--color-surface);
+.gt-subnav-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  white-space: nowrap;
 }
 
-.vehicle-stage {
-  margin-top: var(--space-8);
+.gt-subnav-back {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--atmo-text-muted, #9ca2ad);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.gt-subnav-back:hover {
+  color: var(--atmo-text, #f5f6f8);
+}
+
+.gt-subnav-divider {
+  width: 1px;
+  height: 16px;
+  background-color: var(--atmo-border-strong, rgba(255, 255, 255, 0.22));
+}
+
+.gt-subnav-model {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 0.92rem;
+  color: var(--atmo-text, #f5f6f8);
+}
+
+.gt-subnav-gen {
+  font-size: 0.72rem;
+  padding: 0.15rem 0.48rem;
+  border-radius: 3px;
+  border: 1px solid var(--atmo-border, rgba(255, 255, 255, 0.16));
+  color: var(--atmo-text-muted, #9ca2ad);
+}
+
+.gt-subnav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.gt-subnav-links::-webkit-scrollbar {
+  display: none;
+}
+
+.gt-subnav-link {
+  position: relative;
+  padding: 1rem 0;
+  background: none;
+  border: none;
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--atmo-text-muted, #9ca2ad);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.gt-subnav-link:hover,
+.gt-subnav-link.is-active {
+  color: var(--atmo-text, #f5f6f8);
+}
+
+.gt-subnav-link.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--atmo-text, #f5f6f8);
+}
+
+.gt-subnav-config-btn {
+  padding: 0.46rem 1rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  background-color: var(--atmo-text, #f5f6f8);
+  color: var(--atmo-bg, #0b0b0c);
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+}
+
+.gt-subnav-config-btn:hover {
+  opacity: 0.86;
+}
+
+/* =========================================================
+   1. HERO MONUMENTAL DO VEÍCULO
+   ========================================================= */
+.gt-hero {
+  background-color: #0a0a0c;
+  color: #ffffff;
+  padding: clamp(2rem, 4vw, 3.5rem) 0 clamp(4rem, 6vw, 5.5rem);
+  overflow: hidden;
+}
+
+.gt-hero-stage-wrap {
+  position: relative;
+  padding-top: clamp(2.5rem, 6vw, 5rem);
+}
+
+.gt-hero-monument {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  text-align: center;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(4.8rem, 19vw, 17.5rem);
+  font-weight: 700;
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+  color: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.gt-hero-media-frame {
+  position: relative;
+  z-index: 2;
   aspect-ratio: 21 / 9;
-  min-height: 240px;
-  padding: var(--space-6);
-  background: linear-gradient(160deg, #1b1b1b 0%, #0d0d0d 100%);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #121317;
+}
+
+.gt-hero-media {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.gt-hero-media.is-editorial-photo {
+  object-fit: cover;
+}
+
+.gt-hero-media.is-cutout {
+  object-fit: contain;
+  background: transparent;
+}
+
+.gt-hero-editorial-bar {
+  margin-top: clamp(2rem, 4vw, 3.25rem);
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  align-items: end;
+  gap: 2.5rem;
+}
+
+.gt-hero-meta-line {
+  font-size: 0.85rem;
+  color: #9ba2af;
+  margin-bottom: 0.5rem;
+}
+
+.gt-hero-title {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(2.8rem, 6vw, 4.9rem);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+}
+
+.gt-hero-tagline {
+  margin-top: 0.85rem;
+  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+  color: #cfd4de;
+  max-width: 48ch;
+}
+
+.gt-hero-actions-col {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.9rem;
 }
 
-.vehicle-stage-caption {
-  max-width: 560px;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  line-height: 1.6;
+.gt-hero-powertrain-note {
+  font-size: 0.82rem;
+  color: #8d94a2;
+  text-align: right;
 }
 
-.vehicle-specs-grid {
-  margin-top: var(--space-8);
+/* =========================================================
+   2. SEÇÃO DE TELEMETRIA EM ODÔMETRO (BRANCO GELO PORSCHE)
+   ========================================================= */
+.gt-telemetry-section {
+  padding: clamp(5rem, 9vw, 8.5rem) 0;
+  color: #0e0f12;
+}
+
+.gt-telemetry-layout {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  align-items: center;
+  gap: clamp(2.5rem, 6vw, 5.5rem);
+}
+
+.gt-frameless-photo {
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #e4e4e1;
+}
+
+.gt-frameless-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gt-photo-caption {
+  margin-top: 1.25rem;
+  font-size: 0.95rem;
+  line-height: 1.68;
+  color: #4a4e57;
+}
+
+.gt-telemetry-numbers {
+  display: flex;
+  flex-direction: column;
+}
+
+.gt-odometer-row {
+  padding: 1.85rem 0;
+  border-bottom: 1px solid rgba(14, 15, 18, 0.14);
+}
+
+.gt-odometer-row:first-child {
+  padding-top: 0;
+}
+
+.gt-odometer-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.gt-odometer-number {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(3.3rem, 5.8vw, 5.2rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  color: #0e0f12;
+  font-variant-numeric: tabular-nums;
+}
+
+.gt-odometer-unit {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 500;
+  color: #0e0f12;
+}
+
+.gt-odometer-meta {
+  margin-top: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.gt-odometer-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #16181d;
+}
+
+.gt-odometer-sub {
+  font-size: 0.83rem;
+  color: #5c616b;
+}
+
+.gt-spec-strip {
+  margin-top: 1.85rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.gt-spec-strip-label {
+  display: block;
+  font-size: 0.76rem;
+  color: #626773;
+  margin-bottom: 0.25rem;
+}
+
+.gt-spec-strip-val {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #0e0f12;
+}
+
+/* =========================================================
+   3. DESTAQUES EDITORIAIS EM PRETO PROFUNDO
+   ========================================================= */
+.gt-highlights-section {
+  background-color: #0a0a0c;
+  color: #f5f6f8;
+  padding: clamp(5rem, 9vw, 8.5rem) 0;
+}
+
+.gt-section-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #8f96a3;
+  margin-bottom: 0.6rem;
+}
+
+.gt-section-label.is-dark {
+  color: #5d626c;
+}
+
+.gt-section-heading {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(2rem, 4.2vw, 3.35rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  max-width: 22ch;
+}
+
+.gt-section-heading.is-dark {
+  color: #0e0f12;
+}
+
+.gt-editorial-intro {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: end;
+  gap: 2.5rem;
+  margin-bottom: 3rem;
+}
+
+.gt-editorial-lead {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: #b4bac6;
+}
+
+.gt-wide-cinema-frame {
+  aspect-ratio: 21 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #14161a;
+  margin-bottom: 3.5rem;
+}
+
+.gt-wide-cinema-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gt-highlights-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-4);
+  gap: 2.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.vehicle-spec-box {
-  padding: var(--space-6);
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+.gt-highlight-col {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 0.55rem;
 }
 
-.vehicle-spec-box-label {
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-accent);
+.gt-highlight-index {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 0.8rem;
+  color: #777e8b;
 }
 
-.vehicle-spec-box-value {
-  font-size: var(--text-sm);
-  color: var(--color-text);
-  line-height: 1.5;
+.gt-highlight-tag {
+  font-size: 0.8rem;
+  color: #a3aab7;
 }
 
-.vehicle-footer-actions {
-  margin-top: var(--space-8);
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--color-border);
+.gt-highlight-title {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  margin-top: 0.2rem;
+}
+
+.gt-highlight-desc {
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: #9ea5b2;
+}
+
+/* =========================================================
+   4. ABAS DE ENGENHARIA (SUBLINHADO LIMPO PORSCHE)
+   ========================================================= */
+.gt-engineering-section {
+  padding: clamp(5rem, 9vw, 8.5rem) 0;
+  color: #0e0f12;
+}
+
+.gt-tabs-bar {
+  margin-top: 2.25rem;
+  display: flex;
+  gap: 2.25rem;
+  border-bottom: 1px solid rgba(14, 15, 18, 0.14);
+  overflow-x: auto;
+}
+
+.gt-tab-btn {
+  position: relative;
+  padding: 0.95rem 0;
+  background: none;
+  border: none;
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #6b707b;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.gt-tab-btn:hover,
+.gt-tab-btn.is-active {
+  color: #0e0f12;
+}
+
+.gt-tab-btn.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background-color: #0e0f12;
+}
+
+@keyframes gtFadePanel {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gt-tab-panel {
+  margin-top: 3rem;
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4.5rem);
+  animation: gtFadePanel 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gt-tab-category {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #626773;
+}
+
+.gt-tab-title {
+  margin-top: 0.5rem;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: #0e0f12;
+}
+
+.gt-tab-description {
+  margin-top: 1.15rem;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #464a53;
+}
+
+.gt-tab-metric-block {
+  margin-top: 2.25rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(14, 15, 18, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.gt-tab-metric-value {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(2rem, 3.6vw, 2.9rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #0e0f12;
+}
+
+.gt-tab-metric-label {
+  font-size: 0.85rem;
+  color: #5b606a;
+}
+
+.gt-tab-visual {
+  aspect-ratio: 16 / 10;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #e4e4e1;
+}
+
+.gt-tab-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* =========================================================
+   5. CÂMARA ACÚSTICA — SEGURE PARA OUVIR O MOTOR
+   ========================================================= */
+.gt-sound-section {
+  background-color: #0a0a0c;
+  color: #ffffff;
+  padding: clamp(5rem, 9vw, 8.5rem) 0;
+}
+
+.gt-sound-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(2.5rem, 6vw, 5rem);
+}
+
+.gt-sound-character {
+  margin-top: 1.25rem;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: #c2c8d4;
+}
+
+.gt-sound-arch {
+  margin-top: 1rem;
+  font-size: 0.86rem;
+  color: #848b98;
+}
+
+.gt-tachometer-console {
+  padding: clamp(2rem, 4vw, 3rem);
+  border-radius: 8px;
+  background-color: #121317;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 1.65rem;
+  transition: border-color 0.3s ease;
+}
+
+.gt-tachometer-console.is-revving {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.gt-tach-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.gt-tach-status {
+  font-size: 0.84rem;
+  color: #9ba2af;
+}
+
+.gt-tach-rpm-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+
+.gt-tach-rpm-readout strong {
+  font-size: 2.3rem;
+  line-height: 1;
+}
+
+.gt-tach-rpm-readout span {
+  font-size: 0.8rem;
+  color: #8e95a2;
+}
+
+.gt-tach-bar-track {
+  height: 4px;
+  background-color: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.gt-tach-bar-fill {
+  height: 100%;
+  background-color: #ffffff;
+  transition: width 0.06s linear, background-color 0.2s ease;
+}
+
+.gt-tach-bar-fill.is-redline {
+  background-color: #d5001c;
+}
+
+.gt-waveform {
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.gt-wave-bar {
+  flex: 1;
+  background-color: rgba(255, 255, 255, 0.26);
+  border-radius: 2px;
+  transition: height 0.08s ease, background-color 0.2s ease;
+}
+
+.gt-tachometer-console.is-revving .gt-wave-bar {
+  background-color: #ffffff;
+}
+
+.gt-hold-sound-btn {
+  width: 100%;
+  padding: 1.05rem 1.5rem;
+  border-radius: 999px;
+  border: 1px solid #ffffff;
+  background-color: #ffffff;
+  color: #0a0a0c;
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.92rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.gt-hold-sound-btn.is-active {
+  background-color: #d5001c;
+  border-color: #d5001c;
+  color: #ffffff;
+  transform: scale(0.985);
+}
+
+.gt-hold-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background-color: currentColor;
+}
+
+/* =========================================================
+   6. ESTÚDIO INTERATIVO (PINTURAS, RODAS E TURNTABLE)
+   ========================================================= */
+.gt-studio-section {
+  padding: clamp(5rem, 9vw, 8.5rem) 0;
+  color: #0e0f12;
+  border-bottom: 1px solid rgba(14, 15, 18, 0.12);
+}
+
+.gt-studio-header {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4);
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin-bottom: 2.75rem;
 }
 
-@media (max-width: 900px) {
-  .vehicle-specs-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.gt-studio-workspace {
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  gap: 2.25rem;
+  align-items: start;
 }
 
-@media (max-width: 640px) {
-  .vehicle-stage {
-    aspect-ratio: 16 / 10;
-  }
+.gt-studio-turntable {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #111317;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
 
-  .vehicle-specs-grid {
+.gt-studio-turntable.is-draggable {
+  cursor: grab;
+}
+
+.gt-studio-turntable.is-draggable:active {
+  cursor: grabbing;
+}
+
+.gt-studio-ambient-glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0.28;
+  filter: blur(60px);
+  transition: background-color 0.5s ease;
+  pointer-events: none;
+}
+
+.gt-studio-car-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.gt-studio-turntable-footer {
+  position: relative;
+  z-index: 2;
+  padding: 1rem 1.35rem;
+  background: linear-gradient(180deg, transparent 0%, rgba(10, 10, 12, 0.88) 100%);
+  color: #f5f6f8;
+  font-size: 0.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.gt-studio-controls {
+  padding: 1.75rem;
+  background-color: #ffffff;
+  border: 1px solid rgba(14, 15, 18, 0.12);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.gt-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.gt-control-heading {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #525760;
+}
+
+.gt-swatches-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.gt-swatch-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 2px solid rgba(14, 15, 18, 0.2);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gt-swatch-btn:hover {
+  transform: scale(1.08);
+}
+
+.gt-swatch-btn.is-selected {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #0e0f12;
+}
+
+.gt-selected-caption {
+  font-size: 0.86rem;
+  color: #363a42;
+}
+
+.gt-wheels-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.gt-wheel-option {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 6px;
+  background-color: #f7f7f6;
+  border: 1px solid rgba(14, 15, 18, 0.12);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.gt-wheel-option.is-selected {
+  border-color: #0e0f12;
+  background-color: #ffffff;
+}
+
+.gt-wheel-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(14, 15, 18, 0.25);
+  flex-shrink: 0;
+}
+
+.gt-wheel-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.gt-wheel-info strong {
+  font-size: 0.84rem;
+  color: #0e0f12;
+}
+
+.gt-wheel-info small {
+  font-size: 0.75rem;
+  color: #636874;
+}
+
+/* =========================================================
+   7. COMPARADOR DIRETO DE MODELOS
+   ========================================================= */
+.gt-compare-section {
+  padding: clamp(5rem, 8vw, 7.5rem) 0;
+  color: #0e0f12;
+}
+
+.gt-compare-header {
+  margin-bottom: 2.75rem;
+}
+
+.gt-compare-table {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+}
+
+.gt-compare-col {
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(14, 15, 18, 0.18);
+  display: flex;
+  flex-direction: column;
+}
+
+.gt-compare-selector-row {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.gt-compare-current-tag {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #5b606a;
+}
+
+.gt-compare-select {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border-radius: 4px;
+  border: 1px solid rgba(14, 15, 18, 0.24);
+  background-color: #ffffff;
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #0e0f12;
+}
+
+.gt-compare-thumb {
+  aspect-ratio: 16 / 10;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #e4e4e1;
+  margin-bottom: 1.15rem;
+}
+
+.gt-compare-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gt-compare-model-name {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #0e0f12;
+}
+
+.gt-compare-category {
+  font-size: 0.84rem;
+  color: #616672;
+  margin-bottom: 1.5rem;
+}
+
+.gt-compare-specs {
+  margin: 0 0 1.75rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.gt-compare-specs > div {
+  padding: 0.75rem 0;
+  border-top: 1px solid rgba(14, 15, 18, 0.1);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.86rem;
+}
+
+.gt-compare-specs dt {
+  color: #616672;
+}
+
+.gt-compare-specs dd {
+  margin: 0;
+  font-weight: 600;
+  color: #0e0f12;
+  text-align: right;
+}
+
+/* =========================================================
+   RESPONSIVIDADE COMPLETA (TABLET E MOBILE)
+   ========================================================= */
+@media (max-width: 1024px) {
+  .gt-hero-editorial-bar,
+  .gt-telemetry-layout,
+  .gt-editorial-intro,
+  .gt-tab-panel,
+  .gt-sound-grid,
+  .gt-studio-workspace {
     grid-template-columns: 1fr;
+  }
+
+  .gt-hero-actions-col {
+    align-items: flex-start;
+  }
+
+  .gt-hero-powertrain-note {
+    text-align: left;
+  }
+
+  .gt-highlights-grid,
+  .gt-compare-table {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .gt-subnav-gen,
+  .gt-subnav-back,
+  .gt-subnav-divider {
+    display: none;
+  }
+
+  .gt-hero-media-frame,
+  .gt-wide-cinema-frame {
+    aspect-ratio: 16 / 10;
   }
 }
