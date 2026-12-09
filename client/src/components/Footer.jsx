@@ -2,10 +2,9 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import './Footer.css';
 
-// Cole aqui os links diretos do seu perfil antes de publicar:
 const LINKS_AUTOR = {
-  linkedin: 'https://www.linkedin.com/',
-  github: 'https://github.com/',
+  linkedin: 'https://www.linkedin.com/in/gustavo-oliveira-7b5107238/',
+  github: 'https://github.com/gustavao0',
 };
 
 const FROTA_RODAPE = [
@@ -135,7 +134,7 @@ function Footer() {
               <a
                 href={LINKS_AUTOR.linkedin}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="pf-social-btn"
                 aria-label="LinkedIn"
               >
@@ -146,7 +145,7 @@ function Footer() {
               <a
                 href={LINKS_AUTOR.github}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="pf-social-btn"
                 aria-label="GitHub"
               >
