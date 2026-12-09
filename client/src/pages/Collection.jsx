@@ -1,12 +1,58 @@
 import { useEffect, useState } from 'react';
 import { buscarMarcas, buscarVeiculos } from '../services/api.js';
-import { useAtmosphereObserver, useScrollReveal } from '../hooks/useMotionEngine.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
+import {
+  useAtmosphereObserver,
+  useScrollReveal,
+} from '../hooks/useMotionEngine.js';
+import BrandLogo from '../components/BrandLogo.jsx';
 import VehicleCard from '../components/VehicleCard.jsx';
 import './Collection.css';
 
+const NOTAS_MARCAS_EN = {
+  porsche: {
+    origin: 'Stuttgart-Zuffenhausen, Germany',
+    identity:
+      'Precision motorsport engineering, naturally aspirated flat-six icons and active track aerodynamics.',
+  },
+  ferrari: {
+    origin: 'Maranello, Italy',
+    identity:
+      'High-revving V12 grand touring heritage sculpted in the wind tunnel with Formula 1 pedigree.',
+  },
+  lamborghini: {
+    origin: 'Sant’Agata Bolognese, Italy',
+    identity:
+      'Carbon-fiber supercars uniting extreme wedge proportions, active ALA aerodynamics and V12 drama.',
+  },
+  toyota: {
+    origin: 'Toyota City, Japan',
+    identity:
+      'From unstoppable body-on-frame 4x4 durability to Gazoo Racing’s pure rear-wheel-drive sports cars.',
+  },
+  bmw: {
+    origin: 'Munich, Germany',
+    identity:
+      'Pioneering SUV Coupé presence powered by M TwinPower V8 torque and rear-biased M xDrive agility.',
+  },
+  'mercedes-amg': {
+    origin: 'Affalterbach, Germany',
+    identity:
+      'Handcrafted "One Man, One Engine" V8 performance paired with bespoke aluminum roadster architecture.',
+  },
+  audi: {
+    origin: 'Neckarsulm, Germany',
+    identity:
+      'Audi Sport widebody design, permanent quattro traction and twin-turbo V8 grand-touring authority.',
+  },
+};
+
 function Collection() {
+  const { tx, ehIngles } = useLanguage();
+
   const [marcas, setMarcas] = useState([]);
   const [veiculos, setVeiculos] = useState([]);
+  const [totalColecao, setTotalColecao] = useState(8);
   const [marcaAtiva, setMarcaAtiva] = useState('');
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
@@ -38,11 +84,18 @@ function Collection() {
 
       try {
         const dados = await buscarVeiculos(marcaAtiva);
-        if (ativo) setVeiculos(dados);
+        if (!ativo) return;
+        setVeiculos(dados);
+        if (!marcaAtiva && dados.length > 0) {
+          setTotalColecao(dados.length);
+        }
       } catch {
         if (ativo) {
           setErro(
-            'Não foi possível conectar à API local (porta 3001). Confirme se o inicializador (iniciar.bat / dev.mjs) está em execução.'
+            tx(
+              'Não foi possível conectar à API local (porta 3001). Confirme se o inicializador (iniciar.bat / dev.mjs) está em execução.',
+              'Could not connect to the local API (port 3001). Please ensure the launcher (iniciar.bat / dev.mjs) is running.'
+            )
           );
         }
       } finally {
@@ -54,96 +107,147 @@ function Collection() {
     return () => {
       ativo = false;
     };
-  }, [marcaAtiva, tentativa]);
+  }, [marcaAtiva, tentativa, tx]);
 
   const marcaSelecionada = marcas.find((item) => item.slug === marcaAtiva);
+  const notaMarcaEn = marcaSelecionada
+    ? NOTAS_MARCAS_EN[marcaSelecionada.slug]
+    : null;
 
   return (
-    <div className="collection-experience">
-      {/* Abertura escura dramática */}
-      <section className="collection-hero-band" data-atmosphere-section="dark">
+    <div className="p-collection-page">
+      {/* Cabeçalho editorial escuro integrado ao Header transparente */}
+      <section className="p-collection-header" data-atmosphere-section="dark">
         <div className="container">
-          <span className="page-eyebrow">Showroom Multimarcas • 8 Ícones Oficiais</span>
-          <h1 className="page-title">Visão Geral dos Modelos</h1>
-          <p className="page-lead">
-            Cada veículo possui telemetria verificada, paleta original de fábrica
-            e palco individual preparado para experiência interativa 3D e 360°.
+          <p className="p-collection-kicker">
+            {tx('Modelos Velocity', 'Velocity Lineup')}
+          </p>
+          <h1 className="p-collection-title">
+            {tx('Visão geral da coleção.', 'Collection overview.')}
+          </h1>
+          <p className="p-collection-lead">
+            {tx(
+              'Oito máquinas selecionadas com telemetria oficial verificada, pinturas originais de fábrica e estúdio 3D interativo em tempo real.',
+              'Eight curated machines featuring verified factory telemetry, OEM paint finishes and a real-time interactive 3D studio.'
+            )}
           </p>
 
-          <div className="collection-filters" role="group" aria-label="Filtrar veículos por fabricante">
+          <div
+            className="p-collection-filters"
+            role="group"
+            aria-label={tx(
+              'Filtrar modelos por fabricante',
+              'Filter models by manufacturer'
+            )}
+          >
             <button
               type="button"
-              className={`filter-chip ${marcaAtiva === '' ? 'is-active' : ''}`}
+              className={`p-filter-pill ${marcaAtiva === '' ? 'is-active' : ''}`}
               aria-pressed={marcaAtiva === ''}
               onClick={() => setMarcaAtiva('')}
             >
-              Todas as Marcas
+              <span>
+                {tx(`Todos (${totalColecao})`, `All Models (${totalColecao})`)}
+              </span>
             </button>
 
             {marcas.map((marca) => (
               <button
                 key={marca.slug}
                 type="button"
-                className={`filter-chip ${marcaAtiva === marca.slug ? 'is-active' : ''}`}
+                className={`p-filter-pill ${
+                  marcaAtiva === marca.slug ? 'is-active' : ''
+                }`}
                 aria-pressed={marcaAtiva === marca.slug}
                 onClick={() => setMarcaAtiva(marca.slug)}
               >
-                {marca.name}
+                <BrandLogo
+                  slug={marca.slug}
+                  size={17}
+                  className="p-filter-brand-logo"
+                />
+                <span>{marca.name}</span>
               </button>
             ))}
           </div>
 
           {marcaSelecionada && (
-            <div className="brand-spotlight">
-              <span className="brand-spotlight-origin">{marcaSelecionada.origin}</span>
-              <p className="brand-spotlight-text">{marcaSelecionada.identity}</p>
+            <div className="p-brand-note">
+              <div className="p-brand-note-logo">
+                <BrandLogo slug={marcaSelecionada.slug} size={26} />
+              </div>
+              <div className="p-brand-note-copy">
+                <span>
+                  {ehIngles && notaMarcaEn
+                    ? notaMarcaEn.origin
+                    : marcaSelecionada.origin}
+                </span>
+                <p>
+                  {ehIngles && notaMarcaEn
+                    ? notaMarcaEn.identity
+                    : marcaSelecionada.identity}
+                </p>
+              </div>
             </div>
           )}
         </div>
       </section>
 
-      {/* Piso de galeria claro estilo Porsche: muda a cor da página automaticamente na rolagem */}
-      <section className="collection-showroom-band" data-atmosphere-section="light">
+      {/* Piso claro com fusão suave no scroll e grade ampla em 2 colunas */}
+      <section className="p-collection-floor" data-atmosphere-section="light">
         <div className="container">
-          <div className="collection-count-bar">
-            <span className="collection-count-text">
+          <div className="p-collection-meta-bar">
+            <span>
               {carregando
-                ? 'Sincronizando catálogo...'
-                : `${veiculos.length} ${veiculos.length === 1 ? 'modelo em exibição' : 'modelos em exibição'}`}
+                ? tx('Sincronizando modelos...', 'Syncing models...')
+                : `${veiculos.length} ${
+                    veiculos.length === 1
+                      ? tx('modelo disponível', 'model available')
+                      : tx('modelos disponíveis', 'models available')
+                  }`}
             </span>
-            <span className="collection-count-hint">
-              Passe o cursor sobre um modelo ou teste as pinturas de fábrica
+            <span>
+              {tx(
+                'Passe o mouse para prévia em movimento ou selecione uma pintura',
+                'Hover for motion preview or select a factory paint'
+              )}
             </span>
           </div>
 
           {carregando && (
             <div className="stage-placeholder" aria-live="polite">
-              <span className="stage-status">Sincronizando</span>
-              <h2 className="page-heading">Carregando veículos da coleção...</h2>
+              <h2 className="page-heading">
+                {tx('Carregando coleção...', 'Loading collection...')}
+              </h2>
             </div>
           )}
 
           {!carregando && erro && (
             <div className="stage-placeholder" role="alert">
-              <span className="stage-status">Conexão Indisponível</span>
-              <h2 className="page-heading">Servidor backend não detectado</h2>
+              <h2 className="page-heading">
+                {tx('Servidor local offline', 'Local server offline')}
+              </h2>
               <p className="pillar-text">{erro}</p>
               <div className="page-actions">
                 <button
                   type="button"
                   className="btn btn-primary"
-                  onClick={() => setTentativa((valor) => valor + 1)}
+                  onClick={() => setTentativa((v) => v + 1)}
                 >
-                  Tentar Novamente
+                  {tx('Tentar novamente', 'Try again')}
                 </button>
               </div>
             </div>
           )}
 
           {!carregando && !erro && (
-            <div className="vehicles-grid">
+            <div className="p-collection-grid">
               {veiculos.map((veiculo, indice) => (
-                <VehicleCard key={veiculo.slug} veiculo={veiculo} indice={indice} />
+                <VehicleCard
+                  key={veiculo.slug}
+                  veiculo={veiculo}
+                  indice={indice}
+                />
               ))}
             </div>
           )}

@@ -1,430 +1,949 @@
-/* =========================================================
-   HERO CINEMATOGRÁFICO + FROTA DE 8 CARROS EM CONJUNTO
-   ========================================================= */
-.home-hero {
-  position: relative;
-  min-height: calc(100vh - 74px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  background-color: #08090b;
-  color: #f5f6f8;
-  padding: clamp(2.5rem, 5vw, 4.5rem) 0 2rem;
+.ph-home {
+  width: 100%;
 }
 
-.home-hero-backdrop {
+/* =========================================================
+   1. HERO EXCLUSIVO FERRARI 812 GTS (INTEGRADO AO HEADER)
+   ========================================================= */
+.ph-hero {
+  position: relative;
+  min-height: 100vh;
+  background-color: #090a0d;
+  color: #ffffff;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  padding: 7.5rem 0 2.85rem;
+}
+
+.ph-hero-media-layer {
   position: absolute;
   inset: 0;
   z-index: 0;
 }
 
-.home-hero-bg-img {
+.ph-hero-ambient-glow {
+  position: absolute;
+  width: 58vw;
+  height: 58vw;
+  max-width: 780px;
+  max-height: 780px;
+  right: -6%;
+  top: 8%;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(213, 0, 28, 0.22) 0%,
+    rgba(213, 0, 28, 0.05) 48%,
+    rgba(9, 10, 13, 0) 74%
+  );
+  pointer-events: none;
+}
+
+.ph-hero-single-bg,
+.ph-hero-video-bg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
-  transform: scale(1.06);
-  filter: contrast(1.06) saturate(1.05);
-  transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 5.5s cubic-bezier(0.22, 1, 0.36, 1);
+  object-position: center 54%;
 }
 
-.home-hero-bg-img.is-active {
-  opacity: 0.62;
-  transform: scale(1);
+.ph-hero-single-bg {
+  opacity: 0.88;
+  animation: phHeroStudioMotion 18s ease-in-out infinite alternate;
+  will-change: transform;
 }
 
-.home-hero-gradient {
+.ph-hero-video-bg {
+  opacity: 0.86;
+}
+
+@keyframes phHeroStudioMotion {
+  0% {
+    transform: scale(1.015) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.065) translate3d(-1.2%, -0.8%, 0);
+  }
+}
+
+.ph-hero-scrim {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(8, 9, 11, 0.92) 0%, rgba(8, 9, 11, 0.56) 50%, rgba(8, 9, 11, 0.78) 100%),
-    linear-gradient(180deg, rgba(8, 9, 11, 0.5) 0%, rgba(8, 9, 11, 0.12) 42%, rgba(8, 9, 11, 0.96) 100%);
+    linear-gradient(
+      180deg,
+      rgba(9, 10, 13, 0.48) 0%,
+      rgba(9, 10, 13, 0.08) 38%,
+      rgba(9, 10, 13, 0.88) 92%,
+      rgba(9, 10, 13, 0.98) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(9, 10, 13, 0.82) 0%,
+      rgba(9, 10, 13, 0.34) 52%,
+      rgba(9, 10, 13, 0.18) 100%
+    );
 }
 
-.home-hero-watermark {
-  position: absolute;
-  right: 3%;
-  top: 14%;
-  z-index: 1;
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: clamp(5rem, 16vw, 15rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 0.85;
-  color: rgba(255, 255, 255, 0.055);
-  pointer-events: none;
-  user-select: none;
-}
-
-.home-hero-content {
+.ph-hero-inner {
   position: relative;
   z-index: 2;
-  display: grid;
-  grid-template-columns: 1.25fr 0.75fr;
-  align-items: end;
-  gap: 2.5rem;
-  margin-top: auto;
-  margin-bottom: 2.5rem;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2.35rem;
 }
 
-.home-hero-kicker {
+.ph-hero-copy {
+  max-width: 680px;
+}
+
+.ph-hero-brand-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: 0.75rem;
+  gap: 0.55rem;
+  font-size: 0.84rem;
   font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #e4e7ee;
-  margin-bottom: 0.9rem;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.84);
+  margin-bottom: 0.7rem;
 }
 
-.home-hero-kicker-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background-color: var(--color-accent, #d5001c);
-}
-
-.home-hero-title {
+.ph-hero-headline {
   font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: clamp(2.6rem, 6vw, 5.1rem);
+  font-size: clamp(3.3rem, 7.6vw, 6.2rem);
   font-weight: 700;
-  line-height: 0.98;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.045em;
+  line-height: 0.93;
   color: #ffffff;
+  margin: 0;
 }
 
-.home-hero-tagline {
-  margin-top: 1rem;
-  max-width: 54ch;
-  font-size: clamp(1rem, 1.35vw, 1.16rem);
-  line-height: 1.6;
-  color: #c8cdd7;
+.ph-hero-subtitle {
+  margin: 1.05rem 0 0;
+  font-size: clamp(1.02rem, 1.38vw, 1.2rem);
+  line-height: 1.56;
+  color: rgba(255, 255, 255, 0.84);
+  max-width: 52ch;
 }
 
-.home-hero-ctas {
+.ph-hero-actions {
   margin-top: 1.85rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.85rem;
+  gap: 0.75rem;
 }
 
-.hero-btn-white {
+.ph-hero-btn-outline,
+.ph-hero-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.88rem 1.55rem;
+  border-radius: 4px;
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.22s ease,
+    color 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.ph-hero-btn-outline {
   background-color: #ffffff;
-  color: #0b0c0f;
-  border-color: #ffffff;
+  color: #0e0f12;
+  border: 1.5px solid #ffffff;
 }
 
-.hero-btn-white:hover {
-  background-color: #e4e7ec;
-  border-color: #e4e7ec;
+.ph-hero-btn-outline:hover {
+  background-color: #e4e6ec;
+  border-color: #e4e6ec;
 }
 
-.hero-btn-glass {
-  background-color: rgba(255, 255, 255, 0.08);
+.ph-hero-btn-ghost {
+  background-color: rgba(14, 15, 18, 0.36);
   backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.28);
+  border: 1.5px solid rgba(255, 255, 255, 0.62);
 }
 
-.hero-btn-glass:hover {
+.ph-hero-btn-ghost:hover {
   background-color: rgba(255, 255, 255, 0.16);
   border-color: #ffffff;
 }
 
-/* Painel de telemetria rápida no canto direito do Hero */
-.home-hero-telemetry {
-  padding: 1.4rem 1.6rem;
-  border-radius: 12px;
-  background: rgba(15, 17, 21, 0.72);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.13);
+.ph-hero-telemetry-strip {
+  padding-top: 1.35rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
+  grid-template-columns: repeat(4, minmax(110px, 180px));
+  gap: 1.5rem;
 }
 
-.hero-stat-value {
-  display: block;
+.ph-hero-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.ph-hero-stat strong {
   font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+  font-size: 1.18rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.ph-hero-stat span {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.64);
+}
+
+/* =========================================================
+   2. TRIO DE ÍCONES DE ENTRADA
+   ========================================================= */
+.ph-editorial-trio-section {
+  padding: clamp(3.5rem, 6vw, 5.5rem) 0 1.5rem;
+}
+
+.ph-trio-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.ph-trio-tile {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: #111318;
+  display: flex;
+  align-items: flex-end;
+  text-decoration: none;
   color: #ffffff;
 }
 
-.hero-stat-label {
-  display: block;
-  margin-top: 0.2rem;
-  font-size: 0.68rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #9ba2af;
-}
-
-/* Doca com os 8 carros da coleção em conjunto */
-.home-lineup-dock-wrap {
-  position: relative;
-  z-index: 2;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  padding-top: 1.25rem;
-}
-
-.home-lineup-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.85rem;
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: 0.7rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #9ca2af;
-}
-
-.home-lineup-strip {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(135px, 1fr));
-  gap: 0.65rem;
-  overflow-x: auto;
-  padding-bottom: 0.35rem;
-  scrollbar-width: thin;
-}
-
-.lineup-thumb-btn {
-  position: relative;
-  text-align: left;
-  padding: 0.55rem;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #dfe3ec;
-  cursor: pointer;
-  overflow: hidden;
-  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
-}
-
-.lineup-thumb-btn:hover {
-  background: rgba(255, 255, 255, 0.09);
-  transform: translateY(-2px);
-}
-
-.lineup-thumb-btn.is-active {
-  background: rgba(255, 255, 255, 0.13);
-  border-color: #ffffff;
-}
-
-.lineup-thumb-media {
-  aspect-ratio: 16 / 9;
-  border-radius: 5px;
-  overflow: hidden;
-  background: #16181d;
-  margin-bottom: 0.45rem;
-}
-
-.lineup-thumb-media img {
+.ph-trio-tile img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
+  object-position: center 56%;
+  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.lineup-thumb-brand {
-  display: block;
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #9ca3b0;
+.ph-trio-tile:hover img {
+  transform: scale(1.05);
 }
 
-.lineup-thumb-name {
+.ph-trio-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 11, 14, 0) 38%,
+    rgba(10, 11, 14, 0.86) 100%
+  );
+}
+
+.ph-trio-caption {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 1.25rem 1.4rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ph-trio-caption span:first-child {
+  display: block;
+  font-size: 0.76rem;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.ph-trio-caption strong {
   display: block;
   font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: 0.8rem;
+  font-size: 1.14rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.ph-tile-arrow {
+  font-size: 1.2rem;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ph-trio-tile:hover .ph-tile-arrow {
+  transform: translateX(5px);
+}
+
+/* =========================================================
+   3. "SUA JORNADA COMEÇA AGORA." (LOGOS + VÍDEO NO HOVER)
+   ========================================================= */
+.ph-journey-section {
+  padding: clamp(3.5rem, 6vw, 5.5rem) 0 clamp(5rem, 8vw, 7rem);
+}
+
+.ph-journey-header {
+  margin-bottom: 2.5rem;
+}
+
+.ph-section-title {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(2.15rem, 4.4vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  color: var(--atmo-text, #0e0f12);
+  margin: 0;
+}
+
+.ph-section-title.is-light {
   color: #ffffff;
+}
+
+.ph-brand-filter-row {
+  margin-top: 1.65rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.ph-brand-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.52rem;
+  padding: 0.56rem 1.08rem;
+  border-radius: 6px;
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.84rem;
+  font-weight: 600;
+  background-color: transparent;
+  color: var(--atmo-text, #0e0f12);
+  border: 1px solid var(--atmo-border-strong, rgba(14, 15, 18, 0.24));
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.ph-brand-chip:hover {
+  border-color: var(--atmo-text, #0e0f12);
+  transform: translateY(-1px);
+}
+
+.ph-brand-chip.is-active {
+  background-color: #0e0f12;
+  color: #ffffff;
+  border-color: #0e0f12;
+}
+
+.ph-brand-chip-logo {
+  flex-shrink: 0;
+}
+
+.ph-journey-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.75rem;
+}
+
+.ph-journey-card {
+  position: relative;
+  min-height: 490px;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #0d0f14;
+  color: #ffffff;
+  padding: 1.5rem 1.75rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ph-journey-img,
+.ph-journey-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 56%;
+  transition:
+    transform 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.45s ease;
+}
+
+.ph-journey-card:hover .ph-journey-img {
+  transform: scale(1.045);
+}
+
+.ph-journey-video {
+  opacity: 0;
+  z-index: 1;
+}
+
+.ph-journey-card.is-playing .ph-journey-video {
+  opacity: 1;
+}
+
+.ph-journey-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 11, 14, 0.42) 0%,
+    rgba(10, 11, 14, 0.06) 38%,
+    rgba(10, 11, 14, 0.88) 84%,
+    rgba(10, 11, 14, 0.96) 100%
+  );
+}
+
+.ph-journey-top,
+.ph-journey-bottom {
+  position: relative;
+  z-index: 2;
+}
+
+.ph-journey-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ph-powertrain-tag {
+  padding: 0.3rem 0.7rem;
+  border-radius: 4px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: rgba(20, 22, 27, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ffffff;
+}
+
+.ph-powertrain-tag.is-subtle {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.ph-journey-brand-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  margin-bottom: 0.15rem;
+}
+
+.ph-journey-brand {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.ph-journey-model {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(1.95rem, 3vw, 2.55rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  margin: 0.1rem 0 0.5rem;
+  color: #ffffff;
+}
+
+.ph-journey-desc {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.52;
+  color: rgba(255, 255, 255, 0.85);
+  max-width: 48ch;
+}
+
+.ph-journey-specs {
+  margin: 0.75rem 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.ph-journey-actions {
+  margin-top: 1.25rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.ph-journey-btn-solid,
+.ph-journey-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.82rem 1rem;
+  border-radius: 4px;
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.ph-journey-btn-solid {
+  background-color: #ffffff;
+  color: #0e0f12;
+  border: 1px solid #ffffff;
+}
+
+.ph-journey-btn-solid:hover {
+  background-color: #e4e6eb;
+  border-color: #e4e6eb;
+}
+
+.ph-journey-btn-outline {
+  background-color: rgba(14, 15, 18, 0.36);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.ph-journey-btn-outline:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: #ffffff;
+}
+
+/* =========================================================
+   4. CARROSSEL ARRASTÁVEL DE ENGENHARIA
+   ========================================================= */
+.ph-discover-section {
+  padding: clamp(5rem, 8vw, 7.5rem) 0;
+}
+
+.ph-discover-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 2.5rem;
+}
+
+.ph-overline-muted {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #969daa;
+  margin: 0 0 0.45rem;
+}
+
+.ph-drag-caption {
+  font-size: 0.84rem;
+  color: #969daa;
+}
+
+.ph-discover-card {
+  background-color: #15171c;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: #ffffff;
+  transition:
+    border-color 0.25s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ph-discover-card:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-4px);
+}
+
+.ph-discover-media {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background-color: #0c0e13;
+}
+
+.ph-discover-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 56%;
+  pointer-events: none;
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ph-discover-card:hover .ph-discover-media img {
+  transform: scale(1.05);
+}
+
+.ph-discover-body {
+  padding: 1.45rem 1.55rem 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  flex: 1;
+}
+
+.ph-discover-meta {
+  font-size: 0.78rem;
+  color: #9aa1ae;
+}
+
+.ph-discover-title {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 1.28rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  margin: 0;
+  color: #ffffff;
+}
+
+.ph-discover-copy {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #a7aeb9;
+  margin: 0;
+}
+
+.ph-discover-link {
+  margin-top: auto;
+  padding-top: 0.85rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+/* =========================================================
+   5. BANNER INFERIOR: SHOWCASE ROTATIVO DE PERFIL + PLAY/PAUSE
+   ========================================================= */
+.ph-studio-split-section {
+  padding: clamp(4.5rem, 7vw, 6.5rem) 0;
+}
+
+.ph-studio-showcase-card {
+  border-radius: 18px;
+  overflow: hidden;
+  background-color: #0c0d11;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 28px 60px rgba(10, 12, 16, 0.16);
+  display: flex;
+  flex-direction: column;
+}
+
+.ph-studio-showcase-main {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  min-height: 410px;
+}
+
+.ph-studio-split-copy {
+  padding: clamp(2.25rem, 4.5vw, 3.75rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.ph-studio-split-title {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(1.75rem, 3vw, 2.45rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  margin: 0;
+  color: #ffffff;
+}
+
+.ph-studio-split-text {
+  margin: 0.95rem 0 0;
+  font-size: 0.96rem;
+  line-height: 1.64;
+  color: #b4bac6;
+  max-width: 48ch;
+}
+
+.ph-showcase-active-meta {
+  margin-top: 1.35rem;
+  padding: 0.62rem 0.9rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.82rem;
+  color: #dfe4ee;
+  width: fit-content;
+}
+
+.ph-showcase-active-meta strong {
+  color: #ffffff;
+}
+
+.ph-studio-split-actions {
+  margin-top: 1.65rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.ph-split-btn-white,
+.ph-split-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.84rem 1.35rem;
+  border-radius: 4px;
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.ph-split-btn-white {
+  background-color: #ffffff;
+  color: #0e0f12;
+  border: 1px solid #ffffff;
+}
+
+.ph-split-btn-white:hover {
+  background-color: #e4e6eb;
+}
+
+.ph-split-btn-outline {
+  background-color: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+}
+
+.ph-split-btn-outline:hover {
+  border-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Palco direito com recorte de perfil deslizando */
+.ph-showcase-stage {
+  position: relative;
+  min-height: 300px;
+  padding: 1.5rem 2rem 1.75rem;
+  background: radial-gradient(
+    ellipse at 54% 68%,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(16, 18, 24, 0.95) 68%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.ph-showcase-glow {
+  position: absolute;
+  width: 62%;
+  height: 55%;
+  left: 22%;
+  top: 24%;
+  border-radius: 999px;
+  background-color: var(--showcase-accent, #d5001c);
+  opacity: 0.2;
+  filter: blur(72px);
+  pointer-events: none;
+  transition: background-color 0.6s ease;
+}
+
+.ph-showcase-stage-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ph-showcase-badge {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(1.4rem, 2.8vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: rgba(255, 255, 255, 0.18);
+  user-select: none;
+}
+
+.ph-showcase-pause-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 4px;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  background: rgba(12, 13, 17, 0.5);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.ph-showcase-pause-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: #ffffff;
+}
+
+.ph-showcase-car-frame {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: phProfileGlideIn 0.68s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes phProfileGlideIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-26px, 0, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.ph-showcase-car-frame.is-cutout img {
+  width: 100%;
+  max-height: 235px;
+  object-fit: contain;
+  filter: drop-shadow(0 24px 20px rgba(0, 0, 0, 0.58));
+}
+
+.ph-showcase-car-frame.is-photo img {
+  width: 100%;
+  max-height: 250px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+/* Doca inferior dos 8 veículos dentro do banner */
+.ph-showcase-dock {
+  padding: 0.85rem 1.5rem 1.1rem;
+  background-color: rgba(255, 255, 255, 0.03);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ph-showcase-dock-track {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(125px, 1fr));
+  gap: 0.45rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ph-showcase-dock-track::-webkit-scrollbar {
+  display: none;
+}
+
+.ph-showcase-dock-item {
+  position: relative;
+  padding: 0.6rem 0.7rem;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.58);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ph-showcase-dock-item::before {
+  content: '';
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  top: -0.86rem;
+  height: 2px;
+  background-color: #ffffff;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ph-showcase-dock-item:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.ph-showcase-dock-item.is-active {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.ph-showcase-dock-item.is-active::before {
+  transform: scaleX(1);
+}
+
+.ph-dock-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.68rem;
+  opacity: 0.82;
+}
+
+.ph-dock-model {
+  display: block;
+  margin-top: 0.12rem;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 0.84rem;
+  font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 /* =========================================================
-   SEÇÃO CLARA — SHOWROOM EDITORIAL ESTILO PORSCHE
+   RESPONSIVIDADE
    ========================================================= */
-.home-light-showroom {
-  padding: clamp(4.5rem, 7vw, 7rem) 0;
-}
-
-.section-split-header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 1.5rem;
-  margin-bottom: 2.25rem;
-}
-
-.home-brand-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem;
-  margin-bottom: 2.25rem;
-}
-
-.home-brand-pill {
-  padding: 0.58rem 1.1rem;
-  border-radius: 999px;
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  background-color: rgba(14, 15, 18, 0.05);
-  color: #32363e;
-  border: 1px solid rgba(14, 15, 18, 0.12);
-  cursor: pointer;
-  transition: all 0.25s ease;
-}
-
-.home-brand-pill:hover {
-  border-color: #0e0f12;
-  color: #0e0f12;
-}
-
-.home-brand-pill.is-active {
-  background-color: #0e0f12;
-  color: #ffffff;
-  border-color: #0e0f12;
-}
-
-.home-showcase-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.75rem;
-}
-
-/* =========================================================
-   SEÇÃO GRAFITE — TRILHO DE ENGENHARIA E CHAMADA 3D
-   ========================================================= */
-.home-engineering-band {
-  padding: clamp(4.5rem, 7vw, 7rem) 0;
-}
-
-.engineering-card {
-  background-color: #181b21;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  text-decoration: none;
-  color: #f5f6f8;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.3s ease;
-}
-
-.engineering-card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(255, 255, 255, 0.32);
-}
-
-.engineering-card-photo {
-  aspect-ratio: 16 / 10;
-  background: #101216;
-  overflow: hidden;
-}
-
-.engineering-card-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.engineering-card:hover .engineering-card-photo img {
-  transform: scale(1.06);
-}
-
-.engineering-card-body {
-  padding: 1.4rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  flex: 1;
-}
-
-.engineering-card-tag {
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--color-accent, #d5001c);
-}
-
-.engineering-card-title {
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: 1.2rem;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.engineering-card-desc {
-  font-size: 0.88rem;
-  line-height: 1.58;
-  color: #a4abb8;
-}
-
-.engineering-card-footer {
-  margin-top: auto;
-  padding-top: 0.9rem;
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #ffffff;
-}
-
-/* Banner largo de chamada para o Configurador 3D / 360° */
-.home-studio-banner {
-  padding: 0 0 clamp(4.5rem, 7vw, 6.5rem);
-}
-
-.studio-banner-box {
-  padding: clamp(2.25rem, 5vw, 4rem);
-  border-radius: 16px;
-  background: radial-gradient(circle at 85% 30%, rgba(213, 0, 28, 0.24) 0%, rgba(20, 22, 27, 0.96) 58%);
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-}
-
-@media (max-width: 1080px) {
-  .home-hero-content {
+@media (max-width: 980px) {
+  .ph-trio-grid,
+  .ph-journey-grid,
+  .ph-studio-showcase-main {
     grid-template-columns: 1fr;
   }
 
-  .home-showcase-grid {
+  .ph-journey-card {
+    min-height: 430px;
+  }
+
+  .ph-hero-telemetry-strip {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-@media (max-width: 680px) {
-  .home-showcase-grid {
+@media (max-width: 640px) {
+  .ph-journey-actions {
     grid-template-columns: 1fr;
-  }
-
-  .home-hero-telemetry {
-    grid-template-columns: 1fr 1fr 1fr;
-    padding: 1rem;
   }
 }

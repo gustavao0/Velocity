@@ -1,224 +1,652 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { buscarVeiculos } from '../services/api.js';
-import VehicleStudio3D from '../components/VehicleStudio3D.jsx';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import {
+  buscarConfiguracaoPorCodigo,
+  buscarVeiculos,
+  excluirConfiguracao,
+  listarConfiguracoes,
+  salvarConfiguracao,
+} from '../services/api.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
+import {
+  useAtmosphereObserver,
+  useScrollReveal,
+} from '../hooks/useMotionEngine.js';
+import BrandLogo from '../components/BrandLogo.jsx';
 import './Configurator.css';
+
+const VehicleStudio3D = lazy(() => import('../components/VehicleStudio3D.jsx'));
 
 function Configurator() {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { tx, ehIngles, traduzirVeiculo } = useLanguage();
+  const localeNum = ehIngles ? 'en-US' : 'pt-BR';
 
-  const [veiculos, setVeiculos] = useState([]);
-  const [veiculoAtivo, setVeiculoAtivo] = useState(null);
-  const [corAtiva, setCorAtiva] = useState(null);
-  const [rodaAtiva, setRodaAtiva] = useState(null);
+  const [frotaBruta, setFrotaBruta] = useState([]);
   const [carregando, setCarregando] = useState(true);
-  const [copiado, setCopiado] = useState(false);
+  const [erroApi, setErroApi] = useState('');
 
+  const [corAtivaId, setCorAtivaId] = useState(null);
+  const [rodaAtivaId, setRodaAtivaId] = useState(null);
+  const [nomeBuild, setNomeBuild] = useState('');
+
+  const [garagemSalva, setGaragemSalva] = useState([]);
+  const [buildRecente, setBuildRecente] = useState(null);
+  const [salvandoBuild, setSalvandoBuild] = useState(false);
+  const [codigoBusca, setCodigoBusca] = useState('');
+  const [feedback, setFeedback] = useState('');
+  const [copiadoTipo, setCopiadoTipo] = useState('');
+
+  const frota = useMemo(
+    () => frotaBruta.map((item) => traduzirVeiculo(item)),
+    [frotaBruta, traduzirVeiculo]
+  );
+
+  const veiculo = useMemo(() => {
+    if (!frota.length) return null;
+    if (slug) {
+      return (
+        frota.find((item) => item.slug === slug.toLowerCase()) || frota[0]
+      );
+    }
+    return frota[0];
+  }, [frota, slug]);
+
+  useAtmosphereObserver(`${veiculo?.slug || ''}-${frota.length}`);
+  useScrollReveal(`${veiculo?.slug || ''}-${carregando}`);
+
+  // Carrega os 8 veículos e a garagem salva na API
   useEffect(() => {
     let ativo = true;
 
-    buscarVeiculos()
-      .then((lista) => {
+    async function inicializarEstudio() {
+      setCarregando(true);
+      setErroApi('');
+
+      try {
+        const [listaVeiculos, listaConfigs] = await Promise.all([
+          buscarVeiculos(),
+          listarConfiguracoes().catch(() => []),
+        ]);
+
         if (!ativo) return;
-        setVeiculos(lista);
-
-        const inicial =
-          lista.find((item) => item.slug === slug) || lista[0] || null;
-        if (inicial) {
-          setVeiculoAtivo(inicial);
-          setCorAtiva(inicial.colors?.[0] || null);
-          setRodaAtiva(inicial.wheels?.[0] || null);
+        setFrotaBruta(listaVeiculos);
+        setGaragemSalva(listaConfigs);
+      } catch {
+        if (ativo) {
+          setErroApi(
+            tx(
+              'Não foi possível conectar à API local na porta 3001. Verifique se o iniciar.bat / dev.mjs está ativo.',
+              'Could not connect to local API on port 3001. Please make sure iniciar.bat / dev.mjs is running.'
+            )
+          );
         }
-      })
-      .catch(() => {})
-      .finally(() => {
+      } finally {
         if (ativo) setCarregando(false);
-      });
+      }
+    }
 
+    inicializarEstudio();
     return () => {
       ativo = false;
     };
-  }, [slug]);
+  }, []);
 
-  function trocarVeiculo(novoVeiculo) {
-    setVeiculoAtivo(novoVeiculo);
-    setCorAtiva(novoVeiculo.colors?.[0] || null);
-    setRodaAtiva(novoVeiculo.wheels?.[0] || null);
-    setCopiado(false);
-    navigate(`/configurator/${novoVeiculo.slug}`, { replace: true });
+  // Sincroniza cor e roda padrão ao trocar de veículo (sem resetar se veio de um Velocity Code)
+  useEffect(() => {
+    if (!veiculo) return;
+    const cores = veiculo.colors || [];
+    const rodas = veiculo.wheels || [];
+
+    setCorAtivaId((atual) =>
+      cores.some((c) => c.id === atual) ? atual : cores[0]?.id || null
+    );
+    setRodaAtivaId((atual) =>
+      rodas.some((r) => r.id === atual) ? atual : rodas[0]?.id || null
+    );
+  }, [veiculo?.slug]);
+
+  // Suporte a link compartilhável (?code=VEL-XXXX-XXXX)
+  useEffect(() => {
+    const codeParam = searchParams.get('code');
+    if (!codeParam || !frotaBruta.length) return;
+
+    buscarConfiguracaoPorCodigo(codeParam)
+      .then((cfg) => {
+        aplicarConfiguracaoCarregada(cfg, false);
+      })
+      .catch(() => {});
+  }, [frotaBruta.length]);
+
+  const corAtiva = useMemo(() => {
+    const lista = veiculo?.colors || [];
+    return lista.find((c) => c.id === corAtivaId) || lista[0] || null;
+  }, [veiculo, corAtivaId]);
+
+  const rodaAtiva = useMemo(() => {
+    const lista = veiculo?.wheels || [];
+    return lista.find((r) => r.id === rodaAtivaId) || lista[0] || null;
+  }, [veiculo, rodaAtivaId]);
+
+  function selecionarVeiculoNaDoca(alvoVeiculo) {
+    setBuildRecente(null);
+    setFeedback('');
+    setSearchParams({});
+    navigate(`/configurator/${alvoVeiculo.slug}`);
   }
 
-  function copiarEspecificacao() {
-    if (!veiculoAtivo) return;
-    const resumo = `${veiculoAtivo.brandName} ${veiculoAtivo.name} | Pintura: ${corAtiva?.name || 'Padrão'} (${corAtiva?.finish || ''}) | Rodas: ${rodaAtiva?.name || 'Padrão'}`;
-    navigator.clipboard?.writeText(resumo).then(() => {
-      setCopiado(true);
-      setTimeout(() => setCopiado(false), 2500);
-    });
+  function aplicarConfiguracaoCarregada(cfg, atualizarUrl = true) {
+    if (!cfg) return;
+    setBuildRecente(cfg);
+    setCorAtivaId(cfg.colorId);
+    setRodaAtivaId(cfg.wheelId);
+    setNomeBuild(cfg.customLabel || '');
+    setFeedback(
+      tx(
+        `Configuração ${cfg.code} aplicada ao estúdio.`,
+        `Configuration ${cfg.code} loaded into studio.`
+      )
+    );
+
+    if (cfg.vehicleSlug && cfg.vehicleSlug !== veiculo?.slug) {
+      navigate(
+        atualizarUrl
+          ? `/configurator/${cfg.vehicleSlug}?code=${cfg.code}`
+          : `/configurator/${cfg.vehicleSlug}`
+      );
+    } else if (atualizarUrl) {
+      setSearchParams({ code: cfg.code });
+    }
+  }
+
+  async function aoSalvarBuild(e) {
+    e.preventDefault();
+    if (!veiculo || salvandoBuild) return;
+
+    setSalvandoBuild(true);
+    setFeedback('');
+
+    try {
+      const criada = await salvarConfiguracao({
+        vehicleSlug: veiculo.slug,
+        colorId: corAtiva?.id,
+        wheelId: rodaAtiva?.id,
+        customLabel: nomeBuild.trim(),
+      });
+
+      setBuildRecente(criada);
+      setGaragemSalva((atual) => [
+        criada,
+        ...atual.filter((item) => item.id !== criada.id),
+      ]);
+      setSearchParams({ code: criada.code });
+      setFeedback(
+        tx(
+          `Build gravada com sucesso! Velocity Code: ${criada.code}`,
+          `Build saved to API! Velocity Code: ${criada.code}`
+        )
+      );
+    } catch (err) {
+      setFeedback(err.message);
+    } finally {
+      setSalvandoBuild(false);
+    }
+  }
+
+  async function aoCarregarPorCodigo(e) {
+    e.preventDefault();
+    const limpo = codigoBusca.trim();
+    if (!limpo) return;
+
+    try {
+      const encontrada = await buscarConfiguracaoPorCodigo(limpo);
+      aplicarConfiguracaoCarregada(encontrada, true);
+      setCodigoBusca('');
+    } catch {
+      setFeedback(
+        tx(
+          `Nenhum registro encontrado para o código "${limpo.toUpperCase()}".`,
+          `No saved configuration found for code "${limpo.toUpperCase()}".`
+        )
+      );
+    }
+  }
+
+  async function aoRemoverDaGaragem(idOuCodigo) {
+    try {
+      const resp = await excluirConfiguracao(idOuCodigo);
+      if (Array.isArray(resp?.configurations)) {
+        setGaragemSalva(resp.configurations);
+      } else {
+        setGaragemSalva((atual) =>
+          atual.filter((c) => c.id !== idOuCodigo && c.code !== idOuCodigo)
+        );
+      }
+      if (buildRecente?.id === idOuCodigo || buildRecente?.code === idOuCodigo) {
+        setBuildRecente(null);
+      }
+    } catch {
+      // Silencioso caso já tenha sido removido
+    }
+  }
+
+  async function copiarParaAreaTransferencia(texto, tipo) {
+    try {
+      await navigator.clipboard.writeText(texto);
+      setCopiadoTipo(tipo);
+      setTimeout(() => setCopiadoTipo(''), 2200);
+    } catch {
+      // Ignora caso o navegador bloqueie clipboard sem HTTPS
+    }
   }
 
   if (carregando) {
     return (
-      <section className="cfg-page">
+      <section className="cfg-status-screen" data-atmosphere-section="dark">
         <div className="container">
-          <p className="page-eyebrow">Inicializando WebGL</p>
-          <h1 className="page-heading">Preparando estúdio 3D em tempo real...</h1>
+          <p className="cfg-kicker">Velocity Studio 3D</p>
+          <h1 className="cfg-status-title">
+            {tx('Preparando estúdio 3D...', 'Preparing 3D studio...')}
+          </h1>
         </div>
       </section>
     );
   }
 
-  if (!veiculoAtivo) {
+  if (erroApi || !veiculo) {
     return (
-      <section className="cfg-page">
+      <section className="cfg-status-screen" data-atmosphere-section="dark">
         <div className="container">
-          <p className="page-eyebrow">API Indisponível</p>
-          <h1 className="page-heading">Ligue o servidor para carregar os 8 veículos no estúdio 3D.</h1>
+          <p className="cfg-kicker">{tx('Estúdio Offline', 'Studio Offline')}</p>
+          <h1 className="cfg-status-title">
+            {tx('Servidor local não detectado', 'Local API not detected')}
+          </h1>
+          <p className="cfg-status-copy">{erroApi}</p>
         </div>
       </section>
     );
   }
+
+  const linkCompartilhavel = buildRecente
+    ? `${window.location.origin}/configurator/${buildRecente.vehicleSlug}?code=${buildRecente.code}`
+    : '';
 
   return (
-    <section className="cfg-page">
-      <div className="container">
-        {/* Seletor rápido entre todos os 8 veículos */}
-        <div className="cfg-model-switcher" role="tablist" aria-label="Escolher veículo no configurador">
-          {veiculos.map((carro) => (
-            <button
-              key={carro.slug}
-              type="button"
-              role="tab"
-              aria-selected={carro.slug === veiculoAtivo.slug}
-              className={`cfg-model-pill ${carro.slug === veiculoAtivo.slug ? 'is-active' : ''}`}
-              onClick={() => trocarVeiculo(carro)}
-            >
-              {carro.brandName} {carro.name}
-            </button>
-          ))}
+    <div className="cfg-page">
+      {/* 1. DOCA SUPERIOR DOS 8 VEÍCULOS DE PERFIL PURO PADRÃO PORSCHE */}
+      <section className="cfg-lineup-header" data-atmosphere-section="dark">
+        <div className="container">
+          <div className="cfg-lineup-top-row">
+            <div>
+              <span className="cfg-kicker">Velocity Car Configurator</span>
+              <h1 className="cfg-main-heading">
+                {veiculo.brandName} <strong>{veiculo.name}</strong>
+              </h1>
+            </div>
+
+            <form className="cfg-code-loader" onSubmit={aoCarregarPorCodigo}>
+              <input
+                type="text"
+                value={codigoBusca}
+                onChange={(e) => setCodigoBusca(e.target.value)}
+                placeholder={tx(
+                  'Carregar Velocity Code (ex: VEL-...)',
+                  'Load Velocity Code (e.g. VEL-...)'
+                )}
+                aria-label={tx(
+                  'Carregar configuração por código',
+                  'Load build by Velocity Code'
+                )}
+              />
+              <button type="button" onClick={aoCarregarPorCodigo}>
+                {tx('Carregar', 'Load')}
+              </button>
+            </form>
+          </div>
+
+          <div
+            className="cfg-models-dock"
+            role="tablist"
+            aria-label={tx(
+              'Selecionar veículo no configurador',
+              'Select vehicle in configurator'
+            )}
+          >
+            {frota.map((carro) => {
+              const ativo = carro.slug === veiculo.slug;
+              const miniatura =
+                carro.assets?.profileImage || carro.assets?.cardImage;
+              const ehRecorte = Boolean(carro.assets?.profileImage);
+
+              return (
+                <button
+                  key={carro.slug}
+                  type="button"
+                  role="tab"
+                  aria-selected={ativo}
+                  className={`cfg-dock-card ${ativo ? 'is-active' : ''}`}
+                  onClick={() => selecionarVeiculoNaDoca(carro)}
+                >
+                  <div
+                    className={`cfg-dock-thumb ${
+                      ehRecorte ? 'is-cutout' : 'is-photo'
+                    }`}
+                  >
+                    {miniatura && (
+                      <img
+                        src={miniatura}
+                        alt={`${carro.brandName} ${carro.name}`}
+                        loading="lazy"
+                      />
+                    )}
+                  </div>
+                  <div className="cfg-dock-meta">
+                    <span>
+                      <BrandLogo slug={carro.brandSlug} size={13} />
+                      {carro.brandName}
+                    </span>
+                    <strong>{carro.name}</strong>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
+      </section>
 
-        <div className="cfg-workspace">
-          {/* Coluna principal: Estúdio WebGL 3D + Telemetria */}
+      {/* 2. WORKSPACE PRINCIPAL: PALCO 3D STICKY À ESQUERDA + PAINEL PORSCHE À DIREITA */}
+      <section className="cfg-workspace-floor" data-atmosphere-section="light">
+        <div className="container cfg-workspace-grid">
+          {/* Coluna Esquerda: Palco WebGL 3D + Telemetria Oficial */}
           <div className="cfg-stage-column">
-            <VehicleStudio3D
-              veiculo={veiculoAtivo}
-              corSelecionada={corAtiva}
-              rodaSelecionada={rodaAtiva}
-              alturaMinima="600px"
-            />
+            <Suspense
+              fallback={
+                <div className="cfg-stage-fallback">
+                  <span>
+                    {tx(
+                      'Inicializando motor WebGL 3D...',
+                      'Initializing WebGL 3D engine...'
+                    )}
+                  </span>
+                </div>
+              }
+            >
+              <VehicleStudio3D
+                veiculo={veiculo}
+                corSelecionada={corAtiva}
+                rodaSelecionada={rodaAtiva}
+                alturaMinima="560px"
+              />
+            </Suspense>
 
-            <div className="cfg-telemetry-ribbon">
-              <div className="cfg-ribbon-item">
-                <span>Motorização</span>
-                <strong>{veiculoAtivo.engine}</strong>
+            <div className="cfg-telemetry-bar">
+              <div className="cfg-tel-item">
+                <span>{tx('Potência', 'Output')}</span>
+                <strong>
+                  {veiculo.telemetry?.powerCv} {tx('cv', 'hp')}
+                </strong>
               </div>
-              <div className="cfg-ribbon-item">
+              <div className="cfg-tel-item">
                 <span>0 – 100 km/h</span>
                 <strong>
-                  {veiculoAtivo.telemetry?.zeroToHundred.toLocaleString('pt-BR', {
+                  {veiculo.telemetry?.zeroToHundred.toLocaleString(localeNum, {
                     minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
                   })}{' '}
                   s
                 </strong>
               </div>
-              <div className="cfg-ribbon-item">
-                <span>Potência</span>
-                <strong>{veiculoAtivo.telemetry?.powerCv} cv</strong>
+              <div className="cfg-tel-item">
+                <span>{tx('Torque', 'Torque')}</span>
+                <strong>{veiculo.telemetry?.torqueNm} Nm</strong>
               </div>
-              <div className="cfg-ribbon-item">
-                <span>Velocidade Máx.</span>
-                <strong>{veiculoAtivo.telemetry?.topSpeedKmh} km/h</strong>
+              <div className="cfg-tel-item">
+                <span>{tx('Vel. Máxima', 'Top Speed')}</span>
+                <strong>{veiculo.telemetry?.topSpeedKmh} km/h</strong>
               </div>
+
+              <Link
+                to={`/vehicle/${veiculo.slug}`}
+                className="cfg-dossier-link"
+              >
+                {tx('Ver dossiê e som real →', 'View dossier & real sound →')}
+              </Link>
             </div>
           </div>
 
-          {/* Barra lateral de pintura e rodas */}
+          {/* Coluna Direita: Seletores de Fábrica + Persistência Velocity Code */}
           <aside className="cfg-sidebar">
-            <div>
-              <span className="cfg-sidebar-brand">
-                {veiculoAtivo.brandName} · Geração {veiculoAtivo.generation}
-              </span>
-              <h1 className="cfg-sidebar-title">{veiculoAtivo.name}</h1>
+            <div className="cfg-panel-card">
+              <div className="cfg-panel-brand-head">
+                <BrandLogo slug={veiculo.brandSlug} size={22} />
+                <div>
+                  <span className="cfg-panel-gen">
+                    {veiculo.brandName} · {veiculo.generation}
+                  </span>
+                  <h2 className="cfg-panel-model">{veiculo.name}</h2>
+                </div>
+              </div>
+              <p className="cfg-panel-cat">
+                {veiculo.category} · {veiculo.engine}
+              </p>
             </div>
 
-            <div className="cfg-group">
-              <span className="cfg-group-title">Pintura Exterior de Fábrica</span>
-              <div className="cfg-paint-grid">
-                {(veiculoAtivo.colors || []).map((cor) => (
-                  <button
-                    key={cor.id}
-                    type="button"
-                    className={`cfg-paint-swatch ${corAtiva?.id === cor.id ? 'is-selected' : ''}`}
-                    style={{ backgroundColor: cor.hex }}
-                    title={`${cor.name} (${cor.finish})`}
-                    aria-label={cor.name}
-                    onClick={() => setCorAtiva(cor)}
-                  />
-                ))}
+            {/* 01. Pinturas Exteriores */}
+            <div className="cfg-panel-card">
+              <div className="cfg-step-header">
+                <span className="cfg-step-num">01</span>
+                <h3>
+                  {tx(
+                    'Pintura Exterior de Fábrica',
+                    'Factory Exterior Paint'
+                  )}
+                </h3>
               </div>
+
+              <div
+                className="cfg-swatches-grid"
+                role="radiogroup"
+                aria-label={tx('Cores exteriores', 'Exterior colors')}
+              >
+                {(veiculo.colors || []).map((cor) => {
+                  const selecionada = corAtiva?.id === cor.id;
+                  return (
+                    <button
+                      key={cor.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selecionada}
+                      className={`cfg-color-swatch ${
+                        selecionada ? 'is-selected' : ''
+                      }`}
+                      style={{ backgroundColor: cor.hex }}
+                      title={`${cor.name} (${cor.finish})`}
+                      onClick={() => setCorAtivaId(cor.id)}
+                    />
+                  );
+                })}
+              </div>
+
               {corAtiva && (
-                <div className="cfg-selected-meta">
-                  <strong>{corAtiva.name}</strong>
-                  <small>{corAtiva.finish}</small>
+                <div className="cfg-active-selection-box">
+                  <div>
+                    <strong>{corAtiva.name}</strong>
+                    <span>{corAtiva.finish}</span>
+                  </div>
+                  <code>{corAtiva.hex.toUpperCase()}</code>
                 </div>
               )}
             </div>
 
-            {(veiculoAtivo.wheels || []).length > 0 && (
-              <div className="cfg-group">
-                <span className="cfg-group-title">Rodas e Acabamento</span>
-                <div className="cfg-wheel-cards">
-                  {veiculoAtivo.wheels.map((roda) => (
+            {/* 02. Conjunto de Rodas */}
+            <div className="cfg-panel-card">
+              <div className="cfg-step-header">
+                <span className="cfg-step-num">02</span>
+                <h3>{tx('Conjunto de Rodas', 'Wheel Sets')}</h3>
+              </div>
+
+              <div className="cfg-wheels-stack">
+                {(veiculo.wheels || []).map((roda) => {
+                  const selecionada = rodaAtiva?.id === roda.id;
+                  return (
                     <button
                       key={roda.id}
                       type="button"
-                      className={`cfg-wheel-card ${rodaAtiva?.id === roda.id ? 'is-selected' : ''}`}
-                      onClick={() => setRodaAtiva(roda)}
+                      className={`cfg-wheel-card ${
+                        selecionada ? 'is-selected' : ''
+                      }`}
+                      onClick={() => setRodaAtivaId(roda.id)}
                     >
                       <span
-                        className="cfg-wheel-chip"
+                        className="cfg-wheel-swatch"
                         style={{ backgroundColor: roda.hex }}
                         aria-hidden="true"
                       />
-                      <span className="cfg-wheel-text">
+                      <span className="cfg-wheel-copy">
                         <strong>{roda.name}</strong>
-                        <small>Aro {roda.size}</small>
+                        <small>
+                          {tx('Aro', 'Size')} {roda.size}
+                        </small>
+                      </span>
+                      <span className="cfg-wheel-check" aria-hidden="true">
+                        {selecionada ? '●' : '○'}
                       </span>
                     </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 03. Salvar Configuração Full Stack (Velocity Code) */}
+            <form className="cfg-panel-card" onSubmit={aoSalvarBuild}>
+              <div className="cfg-step-header">
+                <span className="cfg-step-num">03</span>
+                <h3>
+                  {tx(
+                    'Salvar Especificação (Velocity Code)',
+                    'Save Specification (Velocity Code)'
+                  )}
+                </h3>
+              </div>
+
+              <label className="cfg-input-label" htmlFor="cfg-build-title">
+                {tx(
+                  'Assinatura do projeto (opcional)',
+                  'Project signature (optional)'
+                )}
+              </label>
+              <input
+                id="cfg-build-title"
+                type="text"
+                className="cfg-text-input"
+                maxLength={48}
+                value={nomeBuild}
+                onChange={(e) => setNomeBuild(e.target.value)}
+                placeholder={tx(
+                  `Ex.: Meu ${veiculo.name} Track Spec`,
+                  `e.g. My ${veiculo.name} Track Spec`
+                )}
+              />
+
+              <button
+                type="submit"
+                disabled={salvandoBuild}
+                className="cfg-save-primary-btn"
+              >
+                {salvandoBuild
+                  ? tx('Gravando na API...', 'Saving to API...')
+                  : tx(
+                      'Salvar Configuração & Gerar Código',
+                      'Save Build & Generate Velocity Code'
+                    )}
+              </button>
+
+              {feedback && <p className="cfg-feedback-note">{feedback}</p>}
+
+              {buildRecente && (
+                <div className="cfg-code-ticket">
+                  <div className="cfg-code-ticket-top">
+                    <span>Velocity Code</span>
+                    <strong>{buildRecente.code}</strong>
+                  </div>
+                  <div className="cfg-code-ticket-actions">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        copiarParaAreaTransferencia(buildRecente.code, 'code')
+                      }
+                    >
+                      {copiadoTipo === 'code'
+                        ? tx('Código copiado!', 'Code copied!')
+                        : tx('Copiar código', 'Copy code')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        copiarParaAreaTransferencia(linkCompartilhavel, 'link')
+                      }
+                    >
+                      {copiadoTipo === 'link'
+                        ? tx('Link copiado!', 'Link copied!')
+                        : tx('Copiar link direto', 'Copy direct link')}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </form>
+
+            {/* 04. Garagem Salva no Servidor */}
+            {garagemSalva.length > 0 && (
+              <div className="cfg-panel-card">
+                <div className="cfg-garage-head">
+                  <h3>
+                    {tx('Garagem Salva na API', 'Saved API Garage')} (
+                    {garagemSalva.length})
+                  </h3>
+                </div>
+
+                <div className="cfg-garage-list">
+                  {garagemSalva.slice(0, 6).map((item) => (
+                    <div key={item.id} className="cfg-garage-item">
+                      <button
+                        type="button"
+                        className="cfg-garage-load-btn"
+                        onClick={() => aplicarConfiguracaoCarregada(item, true)}
+                      >
+                        <div className="cfg-garage-dots" aria-hidden="true">
+                          <span style={{ backgroundColor: item.colorHex }} />
+                          <span style={{ backgroundColor: item.wheelHex }} />
+                        </div>
+                        <div className="cfg-garage-info">
+                          <strong>
+                            {item.brandName} {item.vehicleName}
+                          </strong>
+                          <small>
+                            {item.colorName} · {item.code}
+                          </small>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="cfg-garage-del-btn"
+                        title={tx('Excluir configuração', 'Delete build')}
+                        aria-label={tx('Excluir configuração', 'Delete build')}
+                        onClick={() => aoRemoverDaGaragem(item.id)}
+                      >
+                        ✕
+                      </button>
+                    </div>
                   ))}
                 </div>
               </div>
             )}
-
-            <div className="cfg-summary-box">
-              <strong>Resumo da Configuração:</strong>
-              <br />
-              {veiculoAtivo.brandName} {veiculoAtivo.name} em{' '}
-              <strong>{corAtiva?.name}</strong> com rodas{' '}
-              <strong>{rodaAtiva?.name}</strong>.
-            </div>
-
-            <div className="cfg-actions">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={copiarEspecificacao}
-              >
-                {copiado ? 'Especificação Copiada!' : 'Salvar / Copiar Especificação'}
-              </button>
-              <Link
-                to={`/vehicle/${veiculoAtivo.slug}`}
-                className="btn btn-outline"
-              >
-                Voltar ao Dossiê do {veiculoAtivo.name}
-              </Link>
-            </div>
           </aside>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }
 

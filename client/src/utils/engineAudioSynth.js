@@ -1,145 +1,295 @@
+const QTD_BARRAS_ESPECTRO = 28;
+
 /**
- * Gerencia o som interativo do módulo "Mantenha pressionado para ouvir o motor".
- * Se houver um arquivo real em /public/media/<slug>/engine.mp3, reproduz o arquivo.
- * Caso contrário, sintetiza via Web Audio API os harmônicos específicos de cada motor
- * (Boxer 6, V12, V8 cross-plane, 6 em linha ou 4 cil. Turbodiesel) em tempo real.
+ * Analisa as amostras PCM da gravação real do motor para pular qualquer
+ * silêncio inicial (0.5s – 3s) e encontrar a janela de maior energia acústica.
  */
-export function detectarPerfilAcustico(veiculo) {
-  const texto = `${veiculo?.engine || ''} ${veiculo?.soundProfile?.architecture || ''}`.toLowerCase();
+function detectarJanelaAtivaMotor(audioBuffer) {
+  const duracao = audioBuffer.duration || 0;
+  if (duracao <= 1.6) {
+    return { inicio: 0, fim: duracao };
+  }
 
-  if (texto.includes('v12')) return 'v12';
-  if (texto.includes('boxer')) return 'boxer6';
-  if (texto.includes('v8')) return 'v8';
-  if (texto.includes('diesel')) return 'diesel4';
-  return 'inline6';
-}
+  const dados = audioBuffer.getChannelData(0);
+  const taxa = audioBuffer.sampleRate;
+  const tamBloco = Math.max(256, Math.floor(taxa * 0.04));
+  const totalBlocos = Math.floor(dados.length / tamBloco);
 
-export function criarSintetizadorMotor(veiculo) {
-  const redline = veiculo?.soundProfile?.redlineRpm || veiculo?.telemetry?.maxRpm || 7000;
-  const idleRpm = redline > 8000 ? 1050 : redline < 5000 ? 780 : 900;
-  const perfil = detectarPerfilAcustico(veiculo);
-  const urlAudioReal = veiculo?.assets?.engineAudio || null;
+  if (totalBlocos < 6) {
+    return { inicio: 0, fim: duracao };
+  }
 
-  let ctx = null;
-  let ganhoMestre = null;
-  let oscPrincipal = null;
-  let oscSub = null;
-  let oscHarmonico = null;
-  let filtro = null;
-  let audioElemento = null;
-  let acelerando = false;
-  let rpmAtual = idleRpm;
-  let animFrame = null;
+  const rmsBlocos = new Float32Array(totalBlocos);
+  let picoRms = 0;
 
-  function calcularFrequenciaBase(rpm) {
-    const rotacoesPorSegundo = rpm / 60;
-    switch (perfil) {
-      case 'v12':
-        return rotacoesPorSegundo * 6;
-      case 'v8':
-        return rotacoesPorSegundo * 4;
-      case 'diesel4':
-        return rotacoesPorSegundo * 2;
-      case 'boxer6':
-      case 'inline6':
-      default:
-        return rotacoesPorSegundo * 3;
+  for (let b = 0; b < totalBlocos; b += 1) {
+    let somaQuad = 0;
+    const offset = b * tamBloco;
+    for (let i = 0; i < tamBloco; i += 4) {
+      const amostra = dados[offset + i];
+      somaQuad += amostra * amostra;
+    }
+    const rms = Math.sqrt(somaQuad / (tamBloco / 4));
+    rmsBlocos[b] = rms;
+    if (rms > picoRms) picoRms = rms;
+  }
+
+  if (picoRms < 0.002) {
+    return { inicio: 0, fim: duracao };
+  }
+
+  const limiarEntrada = picoRms * 0.2;
+  const limiarSaida = picoRms * 0.14;
+
+  let blocoInicio = 0;
+  for (let b = 0; b < totalBlocos; b += 1) {
+    if (rmsBlocos[b] >= limiarEntrada) {
+      blocoInicio = Math.max(0, b - 1);
+      break;
     }
   }
 
-  function inicializarWebAudio() {
-    if (ctx) return;
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-
-    ctx = new AudioCtx();
-    ganhoMestre = ctx.createGain();
-    ganhoMestre.gain.value = 0.0001;
-
-    filtro = ctx.createBiquadFilter();
-    filtro.type = 'bandpass';
-    filtro.frequency.value = 220;
-    filtro.Q.value = perfil === 'v12' ? 2.4 : perfil === 'boxer6' ? 1.9 : 1.3;
-
-    oscPrincipal = ctx.createOscillator();
-    oscSub = ctx.createOscillator();
-    oscHarmonico = ctx.createOscillator();
-
-    oscPrincipal.type = 'sawtooth';
-    oscSub.type = perfil === 'v8' || perfil === 'diesel4' ? 'square' : 'triangle';
-    oscHarmonico.type = perfil === 'v12' ? 'sawtooth' : 'triangle';
-
-    const ganhoSub = ctx.createGain();
-    const ganhoHarm = ctx.createGain();
-    ganhoSub.gain.value = perfil === 'v8' ? 0.55 : perfil === 'diesel4' ? 0.65 : 0.32;
-    ganhoHarm.gain.value = perfil === 'v12' ? 0.42 : 0.25;
-
-    oscPrincipal.connect(filtro);
-    oscSub.connect(ganhoSub);
-    ganhoSub.connect(filtro);
-    oscHarmonico.connect(ganhoHarm);
-    ganhoHarm.connect(filtro);
-
-    filtro.connect(ganhoMestre);
-    ganhoMestre.connect(ctx.destination);
-
-    oscPrincipal.start();
-    oscSub.start();
-    oscHarmonico.start();
+  let blocoFim = totalBlocos - 1;
+  for (let b = totalBlocos - 1; b > blocoInicio; b -= 1) {
+    if (rmsBlocos[b] >= limiarSaida) {
+      blocoFim = Math.min(totalBlocos - 1, b + 1);
+      break;
+    }
   }
 
-  function atualizarParametrosAudio(rpm) {
-    if (!ctx || !oscPrincipal || !filtro || !ganhoMestre) return;
+  let inicioSeg = (blocoInicio * tamBloco) / taxa;
+  let fimSeg = Math.min(duracao, ((blocoFim + 1) * tamBloco) / taxa);
 
-    const freq = calcularFrequenciaBase(rpm);
-    const progresso = (rpm - idleRpm) / Math.max(1, redline - idleRpm);
-    const agora = ctx.currentTime;
+  if (fimSeg - inicioSeg < 1.4) {
+    inicioSeg = 0;
+    fimSeg = duracao;
+  }
 
-    oscPrincipal.frequency.setTargetAtTime(freq, agora, 0.03);
-    oscSub.frequency.setTargetAtTime(
-      perfil === 'v8' ? freq * 0.52 : freq * 0.5,
-      agora,
-      0.03
-    );
-    oscHarmonico.frequency.setTargetAtTime(
-      perfil === 'boxer6' ? freq * 1.51 : freq * 2,
-      agora,
-      0.03
-    );
+  return { inicio: inicioSeg, fim: fimSeg };
+}
 
-    const corte = 160 + progresso * (perfil === 'v12' ? 2400 : perfil === 'diesel4' ? 780 : 1650);
-    filtro.frequency.setTargetAtTime(corte, agora, 0.04);
+/**
+ * Motor Acústico Real Velocity (Zero sintetizador artificial).
+ * Decodifica antecipadamente a gravação real do veículo para disparo instantâneo,
+ * corta silêncios iniciais e entrega espectro real de 28 frequências + energia física.
+ */
+export function criarSintetizadorMotor(veiculo) {
+  const redline =
+    veiculo?.soundProfile?.redlineRpm || veiculo?.telemetry?.maxRpm || 7000;
+  const idleRpm = redline > 8000 ? 1050 : redline < 5000 ? 780 : 900;
 
-    const volumeAlvo = acelerando ? 0.08 + progresso * 0.11 : 0.0;
-    ganhoMestre.gain.setTargetAtTime(volumeAlvo, agora, acelerando ? 0.05 : 0.14);
+  let urlAudio = veiculo?.assets?.engineAudio || null;
+  let urlBlobTemporario = null;
+
+  let audioCtx = null;
+  let analyser = null;
+  let gainNode = null;
+  let sourceNode = null;
+  let bufferDecodificado = null;
+  let janelaLoop = { inicio: 0, fim: 0 };
+  let promessaDecodificacao = null;
+  let bufferFreq = null;
+
+  // Fallback HTML5 Audio caso algum codec externo não decodifique via Web Audio
+  let audioFallbackEl = null;
+
+  let segurando = false;
+  let destruido = false;
+  let rpmAtual = idleRpm;
+  let volumeFallback = 0;
+  let animFrame = null;
+
+  const barrasRepouso = Array.from(
+    { length: QTD_BARRAS_ESPECTRO },
+    (_, idx) => 15 + ((idx * 13) % 18)
+  );
+
+  function garantirContextoAudio() {
+    if (audioCtx) return audioCtx;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+
+    audioCtx = new Ctx();
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 128;
+    analyser.smoothingTimeConstant = 0.76;
+    bufferFreq = new Uint8Array(analyser.frequencyBinCount);
+
+    gainNode = audioCtx.createGain();
+    gainNode.gain.value = 0.0001;
+    gainNode.connect(analyser);
+    analyser.connect(audioCtx.destination);
+    return audioCtx;
+  }
+
+  function preCarregarBuffer(origem) {
+    if (!origem || destruido) return null;
+
+    promessaDecodificacao = (async () => {
+      try {
+        const ctx = garantirContextoAudio();
+        if (!ctx) return null;
+
+        const bytes =
+          origem instanceof File || origem instanceof Blob
+            ? await origem.arrayBuffer()
+            : await fetch(origem).then((r) => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.arrayBuffer();
+              });
+
+        if (destruido) return null;
+        const copiaBytes = bytes.slice(0);
+        const decoded = await ctx.decodeAudioData(copiaBytes);
+        if (destruido) return null;
+
+        bufferDecodificado = decoded;
+        janelaLoop = detectarJanelaAtivaMotor(decoded);
+        return decoded;
+      } catch {
+        bufferDecodificado = null;
+        return null;
+      }
+    })();
+
+    return promessaDecodificacao;
+  }
+
+  if (urlAudio) {
+    preCarregarBuffer(urlAudio);
+  }
+
+  function pararSourceAtual(imediato = false) {
+    if (!sourceNode) return;
+    const noAntigo = sourceNode;
+    sourceNode = null;
+
+    try {
+      if (imediato || !audioCtx || !gainNode) {
+        noAntigo.stop();
+        noAntigo.disconnect();
+      } else {
+        const agora = audioCtx.currentTime;
+        gainNode.gain.cancelScheduledValues(agora);
+        gainNode.gain.setValueAtTime(Math.max(0.0001, gainNode.gain.value), agora);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, agora + 0.24);
+        setTimeout(() => {
+          try {
+            noAntigo.stop();
+            noAntigo.disconnect();
+          } catch {
+            // Já encerrado
+          }
+        }, 260);
+      }
+    } catch {
+      // Ignora caso já tenha parado
+    }
+  }
+
+  function dispararSourceDecodificado() {
+    if (!bufferDecodificado || !audioCtx || !gainNode || !segurando) return;
+    pararSourceAtual(true);
+
+    const src = audioCtx.createBufferSource();
+    src.buffer = bufferDecodificado;
+    src.loop = true;
+    src.loopStart = janelaLoop.inicio;
+    src.loopEnd = janelaLoop.fim || bufferDecodificado.duration;
+    src.playbackRate.value = 0.96;
+    src.connect(gainNode);
+
+    const agora = audioCtx.currentTime;
+    gainNode.gain.cancelScheduledValues(agora);
+    gainNode.gain.setValueAtTime(0.001, agora);
+    gainNode.gain.linearRampToValueAtTime(0.96, agora + 0.065);
+
+    src.start(0, janelaLoop.inicio);
+    sourceNode = src;
+  }
+
+  function lerEspectroReal() {
+    if (!analyser || !bufferFreq || !segurando) {
+      return { barras: barrasRepouso, energia: 0 };
+    }
+
+    analyser.getByteFrequencyData(bufferFreq);
+    const barras = new Array(QTD_BARRAS_ESPECTRO);
+    const binsUteis = Math.min(bufferFreq.length, 44);
+    let soma = 0;
+
+    for (let i = 0; i < QTD_BARRAS_ESPECTRO; i += 1) {
+      const binIdx = Math.min(
+        binsUteis - 1,
+        Math.floor((i / QTD_BARRAS_ESPECTRO) * binsUteis)
+      );
+      const val = bufferFreq[binIdx] || 0;
+      soma += val;
+      barras[i] = Math.min(98, Math.max(14, Math.round(14 + (val / 255) * 84)));
+    }
+
+    const energia = Math.min(1, soma / (QTD_BARRAS_ESPECTRO * 155));
+    return { barras, energia };
   }
 
   function iniciarLoop(aoAtualizarRpm) {
     if (animFrame) cancelAnimationFrame(animFrame);
 
     function step() {
-      if (acelerando) {
-        const subida = (redline - rpmAtual) * 0.048 + 38;
-        rpmAtual = Math.min(redline, rpmAtual + subida);
-        // Leve oscilação do limitador de giro no corte (redline)
-        if (rpmAtual >= redline - 35) {
-          rpmAtual = redline - Math.random() * 130;
+      if (destruido) return;
+
+      const { barras, energia } = lerEspectroReal();
+      const energiaEfetiva =
+        segurando && audioFallbackEl && !bufferDecodificado ? 0.62 : energia;
+
+      if (segurando && urlAudio) {
+        if (audioFallbackEl && !bufferDecodificado) {
+          volumeFallback = Math.min(1, volumeFallback + 0.1);
+          audioFallbackEl.volume = volumeFallback;
+        }
+
+        const alvoRpm =
+          idleRpm +
+          (redline - idleRpm) *
+            Math.max(0.76, Math.min(0.995, 0.52 + energiaEfetiva * 0.55));
+        rpmAtual += (alvoRpm - rpmAtual) * 0.075 + 32;
+        rpmAtual = Math.min(redline, rpmAtual);
+
+        // Variação sutil de ±4% acompanhando a subida de giro sem alterar o timbre real
+        if (sourceNode && audioCtx) {
+          const progressoGiro = (rpmAtual - idleRpm) / Math.max(1, redline - idleRpm);
+          sourceNode.playbackRate.value = 0.96 + progressoGiro * 0.08;
         }
       } else {
-        const queda = (rpmAtual - idleRpm) * 0.085 + 24;
+        if (audioFallbackEl) {
+          volumeFallback = Math.max(0, volumeFallback - 0.09);
+          audioFallbackEl.volume = volumeFallback;
+          if (volumeFallback <= 0.01 && !audioFallbackEl.paused) {
+            audioFallbackEl.pause();
+          }
+        }
+
+        const queda = (rpmAtual - idleRpm) * 0.1 + 26;
         rpmAtual = Math.max(idleRpm, rpmAtual - queda);
       }
 
-      atualizarParametrosAudio(rpmAtual);
+      const ativoAgora = segurando && Boolean(urlAudio);
       if (aoAtualizarRpm) {
-        aoAtualizarRpm(Math.round(rpmAtual), acelerando);
+        aoAtualizarRpm(
+          Math.round(rpmAtual),
+          ativoAgora,
+          barras,
+          ativoAgora ? Math.max(0.28, energiaEfetiva) : 0
+        );
       }
 
-      if (acelerando || rpmAtual > idleRpm + 8) {
+      if (segurando || rpmAtual > idleRpm + 8 || volumeFallback > 0.01) {
         animFrame = requestAnimationFrame(step);
       } else {
         rpmAtual = idleRpm;
-        if (aoAtualizarRpm) aoAtualizarRpm(idleRpm, false);
+        if (aoAtualizarRpm) {
+          aoAtualizarRpm(idleRpm, false, barrasRepouso, 0);
+        }
       }
     }
 
@@ -149,44 +299,92 @@ export function criarSintetizadorMotor(veiculo) {
   return {
     idleRpm,
     redline,
-    iniciar(aoAtualizarRpm) {
-      acelerando = true;
+    temAudioReal() {
+      return Boolean(urlAudio);
+    },
 
-      if (urlAudioReal) {
-        if (!audioElemento) {
-          audioElemento = new Audio(urlAudioReal);
-          audioElemento.loop = true;
-        }
-        audioElemento.currentTime = 0;
-        audioElemento.play().catch(() => {});
+    substituirArquivoLocal(arquivo) {
+      if (!arquivo) return false;
+      pararSourceAtual(true);
+      if (audioFallbackEl) {
+        audioFallbackEl.pause();
+        audioFallbackEl = null;
+      }
+      if (urlBlobTemporario) {
+        URL.revokeObjectURL(urlBlobTemporario);
+      }
+      urlBlobTemporario = URL.createObjectURL(arquivo);
+      urlAudio = urlBlobTemporario;
+      bufferDecodificado = null;
+      preCarregarBuffer(arquivo);
+      return true;
+    },
+
+    iniciar(aoAtualizarRpm) {
+      if (!urlAudio) {
+        if (aoAtualizarRpm) aoAtualizarRpm(idleRpm, false, barrasRepouso, 0);
+        return false;
+      }
+
+      segurando = true;
+      const ctx = garantirContextoAudio();
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+
+      if (bufferDecodificado) {
+        dispararSourceDecodificado();
       } else {
-        inicializarWebAudio();
-        if (ctx && ctx.state === 'suspended') {
-          ctx.resume();
-        }
+        const promessa = promessaDecodificacao || preCarregarBuffer(urlAudio);
+        Promise.resolve(promessa).then((decoded) => {
+          if (!segurando || destruido) return;
+          if (decoded) {
+            dispararSourceDecodificado();
+          } else {
+            if (!audioFallbackEl) {
+              audioFallbackEl = new Audio(urlAudio);
+              audioFallbackEl.loop = true;
+            }
+            volumeFallback = 0.25;
+            audioFallbackEl.volume = volumeFallback;
+            audioFallbackEl.play().catch(() => {});
+          }
+        });
       }
 
       iniciarLoop(aoAtualizarRpm);
+      return true;
     },
 
     parar(aoAtualizarRpm) {
-      acelerando = false;
-      if (audioElemento) {
-        audioElemento.pause();
+      segurando = false;
+      if (sourceNode && audioCtx) {
+        try {
+          sourceNode.playbackRate.setTargetAtTime(0.91, audioCtx.currentTime, 0.08);
+        } catch {
+          // Ignora
+        }
       }
+      pararSourceAtual(false);
       iniciarLoop(aoAtualizarRpm);
     },
 
     destruir() {
-      acelerando = false;
+      destruido = true;
+      segurando = false;
       if (animFrame) cancelAnimationFrame(animFrame);
-      if (audioElemento) {
-        audioElemento.pause();
-        audioElemento = null;
+      pararSourceAtual(true);
+      if (audioFallbackEl) {
+        audioFallbackEl.pause();
+        audioFallbackEl = null;
       }
-      if (ctx) {
-        ctx.close().catch(() => {});
-        ctx = null;
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+      if (urlBlobTemporario) {
+        URL.revokeObjectURL(urlBlobTemporario);
+        urlBlobTemporario = null;
       }
     },
   };

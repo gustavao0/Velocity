@@ -1,0 +1,528 @@
+.ab-page {
+  width: 100%;
+}
+
+/* =========================================================
+   1. HERO EDITORIAL ESCURO
+   ========================================================= */
+.ab-hero {
+  padding: clamp(3.5rem, 6vw, 5.5rem) 0 clamp(4rem, 7vw, 6rem);
+  border-bottom: 1px solid var(--atmo-border, rgba(255, 255, 255, 0.12));
+}
+
+.ab-hero-top-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.38rem 0.82rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #dfe4ee;
+  margin-bottom: 1.6rem;
+}
+
+.ab-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: #19c37d;
+}
+
+.ab-status-dot.is-offline {
+  background-color: #f59e0b;
+}
+
+.ab-kicker {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--atmo-text-muted, #9da3ae);
+  margin: 0 0 0.75rem;
+}
+
+.ab-hero-title {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(2.5rem, 5.4vw, 4.6rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  max-width: 19ch;
+  margin: 0;
+  color: var(--atmo-text, #f5f6f8);
+}
+
+.ab-hero-lead {
+  margin: 1.35rem 0 0;
+  max-width: 62ch;
+  font-size: clamp(1rem, 1.35vw, 1.16rem);
+  line-height: 1.66;
+  color: var(--atmo-text-muted, #a4acb9);
+}
+
+.ab-metrics-strip {
+  margin-top: clamp(2.5rem, 5vw, 3.75rem);
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--atmo-border, rgba(255, 255, 255, 0.14));
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.ab-metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ab-metric-item strong {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(1.65rem, 2.8vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--atmo-text, #ffffff);
+  font-variant-numeric: tabular-nums;
+}
+
+.ab-metric-item span {
+  font-size: 0.82rem;
+  color: var(--atmo-text-muted, #9da3ae);
+}
+
+/* =========================================================
+   2. OS 4 PILARES DE ENGENHARIA
+   ========================================================= */
+.ab-pillars-section {
+  padding: clamp(4.5rem, 8vw, 7rem) 0;
+}
+
+.ab-section-header {
+  margin-bottom: 2.75rem;
+}
+
+.ab-section-kicker {
+  display: block;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--atmo-text-muted, #5d626e);
+  margin-bottom: 0.55rem;
+}
+
+.ab-section-kicker.is-muted {
+  color: #969daa;
+}
+
+.ab-section-title {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(2rem, 4.2vw, 3.35rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  max-width: 22ch;
+  margin: 0;
+  color: var(--atmo-text, #0e0f12);
+}
+
+.ab-section-title.is-light {
+  color: #ffffff;
+}
+
+.ab-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.65rem;
+}
+
+.ab-pillar-card {
+  background-color: #ffffff;
+  color: #0e0f12;
+  border-radius: 16px;
+  padding: clamp(1.65rem, 3vw, 2.25rem);
+  border: 1px solid rgba(14, 15, 18, 0.09);
+  box-shadow: 0 14px 36px rgba(10, 12, 16, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition:
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s ease;
+}
+
+.ab-pillar-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(14, 15, 18, 0.24);
+  box-shadow: 0 22px 48px rgba(10, 12, 16, 0.1);
+}
+
+.ab-pillar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ab-pillar-num {
+  padding: 0.22rem 0.55rem;
+  border-radius: 4px;
+  background-color: #0e0f12;
+  color: #ffffff;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.ab-pillar-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #616673;
+}
+
+.ab-pillar-title {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(1.28rem, 2vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.16;
+  margin: 0.15rem 0 0;
+  color: #0e0f12;
+}
+
+.ab-pillar-desc {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: #4c515d;
+  flex: 1;
+}
+
+.ab-pillar-footer {
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(14, 15, 18, 0.09);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ab-pillar-footer strong {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0e0f12;
+}
+
+.ab-pillar-footer span {
+  font-size: 0.78rem;
+  color: #616673;
+  text-align: right;
+}
+
+/* =========================================================
+   3. CURADORIA DAS 7 MARCAS & TRILHO DOS 8 VEÍCULOS
+   ========================================================= */
+.ab-fleet-section {
+  padding: clamp(5rem, 8vw, 7.25rem) 0;
+}
+
+.ab-fleet-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.ab-drag-note {
+  font-size: 0.84rem;
+  color: #969daa;
+}
+
+.ab-brands-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 2.25rem;
+}
+
+.ab-brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f3f5f8;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.ab-fleet-rail {
+  grid-auto-columns: minmax(285px, 345px);
+}
+
+.ab-fleet-card {
+  padding: 1.25rem 1.35rem;
+  border-radius: 14px;
+  background-color: #14161c;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  transition:
+    border-color 0.25s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ab-fleet-card:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-4px);
+}
+
+.ab-fleet-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ab-fleet-card-top span:first-child {
+  display: block;
+  font-size: 0.74rem;
+  color: #98a0ae;
+}
+
+.ab-fleet-card-top strong {
+  display: block;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 1.16rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.ab-fleet-power {
+  padding: 0.2rem 0.52rem;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: #e6ebf4;
+  white-space: nowrap;
+}
+
+.ab-fleet-stage {
+  height: 126px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ab-fleet-stage.is-cutout {
+  background: radial-gradient(
+    ellipse at 50% 78%,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(20, 22, 28, 0) 72%
+  );
+}
+
+.ab-fleet-stage img {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ab-fleet-stage.is-cutout img {
+  object-fit: contain;
+  filter: drop-shadow(0 14px 12px rgba(0, 0, 0, 0.55));
+}
+
+.ab-fleet-stage.is-photo img {
+  object-fit: cover;
+}
+
+.ab-fleet-card:hover .ab-fleet-stage.is-cutout img {
+  transform: translate3d(14px, 0, 0) scale(1.04);
+}
+
+.ab-fleet-card-bottom {
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.78rem;
+  color: #9da4b2;
+}
+
+.ab-fleet-arrow {
+  color: #ffffff;
+  font-size: 1rem;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ab-fleet-card:hover .ab-fleet-arrow {
+  transform: translateX(4px);
+}
+
+/* =========================================================
+   4. FICHA TÉCNICA DA STACK & BANNER FINAL
+   ========================================================= */
+.ab-stack-section {
+  padding: clamp(4.5rem, 8vw, 7rem) 0;
+}
+
+.ab-spec-table {
+  border-top: 1px solid var(--atmo-border-strong, rgba(14, 15, 18, 0.22));
+  margin-bottom: clamp(3.5rem, 6vw, 5rem);
+}
+
+.ab-spec-row {
+  padding: 1.45rem 0;
+  border-bottom: 1px solid var(--atmo-border, rgba(14, 15, 18, 0.12));
+  display: grid;
+  grid-template-columns: 0.75fr 1.05fr 1.2fr;
+  align-items: baseline;
+  gap: 1.5rem;
+}
+
+.ab-spec-layer {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--atmo-text, #0e0f12);
+}
+
+.ab-spec-tech {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--atmo-text, #0e0f12);
+}
+
+.ab-spec-detail {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--atmo-text-muted, #555963);
+}
+
+.ab-cta-banner {
+  border-radius: 18px;
+  padding: clamp(2.25rem, 4.5vw, 3.5rem);
+  background-color: #0c0d11;
+  color: #ffffff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.ab-cta-copy {
+  max-width: 54ch;
+}
+
+.ab-cta-copy h3 {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(1.65rem, 3vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  margin: 0.2rem 0 0.75rem;
+  color: #ffffff;
+}
+
+.ab-cta-copy p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.62;
+  color: #b2b9c6;
+}
+
+.ab-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.ab-btn-light,
+.ab-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.88rem 1.45rem;
+  border-radius: 4px;
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.ab-btn-light {
+  background-color: #ffffff;
+  color: #0e0f12;
+  border: 1px solid #ffffff;
+}
+
+.ab-btn-light:hover {
+  background-color: #e4e6ec;
+}
+
+.ab-btn-ghost {
+  background-color: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+}
+
+.ab-btn-ghost:hover {
+  border-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 980px) {
+  .ab-metrics-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ab-pillars-grid,
+  .ab-spec-row {
+    grid-template-columns: 1fr;
+  }
+
+  .ab-spec-row {
+    gap: 0.45rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .ab-pillar-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .ab-pillar-footer span {
+    text-align: left;
+  }
+}

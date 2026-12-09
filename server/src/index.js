@@ -1,6 +1,22 @@
 import express from 'express';
 import cors from 'cors';
-import { readFile, readdir } from 'node:fs/promises';
+import crypto from 'node:crypto';
+import {
+  readFile,
+  readdir,
+  writeFile,
+  mkdir,
+  unlink,
+  stat,
+} from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PASTA_DATA = path.resolve(__dirname, './data');
+const PASTA_STORAGE = path.resolve(__dirname, '../storage');
+const ARQUIVO_CONFIGS = path.join(PASTA_STORAGE, 'configurations.json');
+const PASTA_MEDIA_PUBLICA = path.resolve(__dirname, '../../client/public/media');
 
 const app = express();
 const PORT = 3001;
@@ -8,15 +24,52 @@ const PORT = 3001;
 app.use(cors());
 app.use(express.json());
 
-const EXT_IMAGEM = ['.webp', '.png', '.jpg', '.jpeg', '.avif'];
-const EXT_VIDEO = ['.mp4', '.webm'];
-const EXT_AUDIO = ['.mp3', '.wav', '.ogg'];
+const EXT_IMAGEM = ['.png', '.webp', '.jpg', '.jpeg', '.avif'];
+const EXT_VIDEO = ['.webm', '.mp4'];
+const EXT_AUDIO = ['.mp3', '.wav', '.ogg', '.oga', '.m4a'];
 const EXT_MODELO_3D = ['.glb', '.gltf'];
 
+const SLOTS_PERMITIDOS = {
+  model: EXT_MODELO_3D,
+  profile: EXT_IMAGEM,
+  front: EXT_IMAGEM,
+  rear: EXT_IMAGEM,
+  card: EXT_IMAGEM,
+  'gallery-1': EXT_IMAGEM,
+  'gallery-2': EXT_IMAGEM,
+  hover: EXT_VIDEO,
+  hero: EXT_VIDEO,
+  engine: EXT_AUDIO,
+};
+
 async function lerJson(nomeArquivo) {
-  const caminho = new URL(`./data/${nomeArquivo}`, import.meta.url);
-  const conteudo = await readFile(caminho, 'utf-8');
+  const caminho = path.join(PASTA_DATA, nomeArquivo);
+  const conteudo = (await readFile(caminho, 'utf-8')).replace(/^\uFEFF/, '');
   return JSON.parse(conteudo);
+}
+
+async function lerConfiguracoesSalvas() {
+  try {
+    const bruto = (await readFile(ARQUIVO_CONFIGS, 'utf-8')).replace(/^\uFEFF/, '');
+    const lista = JSON.parse(bruto);
+    return Array.isArray(lista) ? lista : [];
+  } catch {
+    return [];
+  }
+}
+
+async function gravarConfiguracoesSalvas(lista) {
+  await mkdir(PASTA_STORAGE, { recursive: true });
+  await writeFile(ARQUIVO_CONFIGS, JSON.stringify(lista, null, 2), 'utf-8');
+}
+
+function gerarVelocityCode(veiculo) {
+  const base = String(veiculo.heroBadge || veiculo.name || 'CAR')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, 4) || 'SPEC';
+  const sufixo = crypto.randomBytes(2).toString('hex').toUpperCase();
+  return `VEL-${base}-${sufixo}`;
 }
 
 function encontrarArquivo(arquivos, prefixo, extensoes) {
@@ -28,10 +81,19 @@ function encontrarArquivo(arquivos, prefixo, extensoes) {
   return null;
 }
 
-// Inspeciona a pasta client/public/media/<slug> para detectar mídias já instaladas daquele carro
+async function montarUrlComVersao(pastaVeiculo, basePublica, nomeArquivo) {
+  if (!nomeArquivo) return null;
+  try {
+    const info = await stat(path.join(pastaVeiculo, nomeArquivo));
+    return `${basePublica}/${nomeArquivo}?v=${Math.round(info.mtimeMs)}`;
+  } catch {
+    return `${basePublica}/${nomeArquivo}`;
+  }
+}
+
 async function inspecionarAssetsVeiculo(slug) {
   const basePublica = `/media/${slug}`;
-  const pastaVeiculo = new URL(`../../client/public/media/${slug}/`, import.meta.url);
+  const pastaVeiculo = path.join(PASTA_MEDIA_PUBLICA, slug);
 
   let arquivos = [];
   try {
@@ -42,10 +104,12 @@ async function inspecionarAssetsVeiculo(slug) {
 
   let quadros360 = [];
   try {
-    const pasta360 = new URL(`../../client/public/media/${slug}/360/`, import.meta.url);
+    const pasta360 = path.join(pastaVeiculo, '360');
     const itens360 = await readdir(pasta360);
     quadros360 = itens360
-      .filter((nome) => EXT_IMAGEM.some((ext) => nome.toLowerCase().endsWith(ext)))
+      .filter((nome) =>
+        EXT_IMAGEM.some((ext) => nome.toLowerCase().endsWith(ext))
+      )
       .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
       .map((nome) => `${basePublica}/360/${nome}`);
   } catch {
@@ -54,30 +118,37 @@ async function inspecionarAssetsVeiculo(slug) {
 
   const card = encontrarArquivo(arquivos, 'card', EXT_IMAGEM);
   const profile = encontrarArquivo(arquivos, 'profile', EXT_IMAGEM);
+  const front = encontrarArquivo(arquivos, 'front', EXT_IMAGEM);
   const rear = encontrarArquivo(arquivos, 'rear', EXT_IMAGEM);
   const hoverVideo = encontrarArquivo(arquivos, 'hover', EXT_VIDEO);
   const heroVideo = encontrarArquivo(arquivos, 'hero', EXT_VIDEO);
   const engineAudio = encontrarArquivo(arquivos, 'engine', EXT_AUDIO);
   const model3d = encontrarArquivo(arquivos, 'model', EXT_MODELO_3D);
 
-  const gallery = arquivos
+  const nomesGaleria = arquivos
     .filter(
       (nome) =>
         nome.toLowerCase().startsWith('gallery-') &&
         EXT_IMAGEM.some((ext) => nome.toLowerCase().endsWith(ext))
     )
-    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-    .map((nome) => `${basePublica}/${nome}`);
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+  const gallery = await Promise.all(
+    nomesGaleria.map((nome) =>
+      montarUrlComVersao(pastaVeiculo, basePublica, nome)
+    )
+  );
 
   return {
     basePath: basePublica,
-    cardImage: card ? `${basePublica}/${card}` : null,
-    profileImage: profile ? `${basePublica}/${profile}` : null,
-    rearImage: rear ? `${basePublica}/${rear}` : null,
-    hoverVideo: hoverVideo ? `${basePublica}/${hoverVideo}` : null,
-    heroVideo: heroVideo ? `${basePublica}/${heroVideo}` : null,
-    engineAudio: engineAudio ? `${basePublica}/${engineAudio}` : null,
-    model3d: model3d ? `${basePublica}/${model3d}` : null,
+    cardImage: await montarUrlComVersao(pastaVeiculo, basePublica, card),
+    profileImage: await montarUrlComVersao(pastaVeiculo, basePublica, profile),
+    frontImage: await montarUrlComVersao(pastaVeiculo, basePublica, front),
+    rearImage: await montarUrlComVersao(pastaVeiculo, basePublica, rear),
+    hoverVideo: await montarUrlComVersao(pastaVeiculo, basePublica, hoverVideo),
+    heroVideo: await montarUrlComVersao(pastaVeiculo, basePublica, heroVideo),
+    engineAudio: await montarUrlComVersao(pastaVeiculo, basePublica, engineAudio),
+    model3d: await montarUrlComVersao(pastaVeiculo, basePublica, model3d),
     gallery,
     frames360: quadros360,
   };
@@ -95,7 +166,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     service: 'velocity-api',
-    phase: 3,
+    phase: 5,
     timestamp: new Date().toISOString(),
   });
 });
@@ -154,6 +225,203 @@ app.get('/api/vehicles/:slug', async (req, res) => {
   }
 });
 
+// =========================================================
+// PERSISTÊNCIA FULL STACK DE CONFIGURAÇÕES 3D (VELOCITY CODE)
+// =========================================================
+app.get('/api/configurations', async (req, res) => {
+  try {
+    const lista = await lerConfiguracoesSalvas();
+    const { vehicleSlug } = req.query;
+    const filtradas = vehicleSlug
+      ? lista.filter((item) => item.vehicleSlug === String(vehicleSlug).toLowerCase())
+      : lista;
+    return res.json(filtradas);
+  } catch (erro) {
+    console.error('Erro em GET /api/configurations:', erro.message);
+    return res.status(500).json({
+      error: 'Falha ao listar as configurações salvas.',
+    });
+  }
+});
+
+app.get('/api/configurations/:code', async (req, res) => {
+  try {
+    const alvo = String(req.params.code || '').trim().toUpperCase();
+    const lista = await lerConfiguracoesSalvas();
+    const encontrada = lista.find(
+      (item) => item.code?.toUpperCase() === alvo || item.id === req.params.code
+    );
+
+    if (!encontrada) {
+      return res.status(404).json({
+        error: 'Código de configuração não encontrado.',
+      });
+    }
+
+    return res.json(encontrada);
+  } catch (erro) {
+    console.error('Erro em GET /api/configurations/:code:', erro.message);
+    return res.status(500).json({
+      error: 'Falha ao buscar o código da configuração.',
+    });
+  }
+});
+
+app.post('/api/configurations', async (req, res) => {
+  try {
+    const { vehicleSlug, colorId, wheelId, customLabel } = req.body || {};
+    if (!vehicleSlug) {
+      return res.status(400).json({
+        error: 'Informe o veículo para salvar a configuração.',
+      });
+    }
+
+    const vehicles = await lerJson('vehicles.json');
+    const veiculo = vehicles.find(
+      (v) => v.slug === String(vehicleSlug).toLowerCase()
+    );
+
+    if (!veiculo) {
+      return res.status(404).json({
+        error: 'Veículo inválido para configuração.',
+      });
+    }
+
+    const cor =
+      (veiculo.colors || []).find((c) => c.id === colorId) ||
+      veiculo.colors?.[0] ||
+      null;
+    const roda =
+      (veiculo.wheels || []).find((w) => w.id === wheelId) ||
+      veiculo.wheels?.[0] ||
+      null;
+
+    const atuais = await lerConfiguracoesSalvas();
+    let code = gerarVelocityCode(veiculo);
+    while (atuais.some((item) => item.code === code)) {
+      code = gerarVelocityCode(veiculo);
+    }
+
+    const tituloLimpo = String(customLabel || '')
+      .trim()
+      .slice(0, 48);
+
+    const novaConfig = {
+      id: crypto.randomUUID(),
+      code,
+      customLabel: tituloLimpo || `${veiculo.name} Specification`,
+      vehicleSlug: veiculo.slug,
+      brandSlug: veiculo.brandSlug,
+      brandName: veiculo.brandName,
+      vehicleName: veiculo.name,
+      generation: veiculo.generation,
+      colorId: cor?.id || null,
+      colorName: cor?.name || 'OEM Paint',
+      colorHex: cor?.hex || '#d5001c',
+      colorFinish: cor?.finish || 'Metallic',
+      wheelId: roda?.id || null,
+      wheelName: roda?.name || 'OEM Wheel',
+      wheelHex: roda?.hex || '#cfd4d9',
+      wheelSize: roda?.size || '20"',
+      powerCv: veiculo.telemetry?.powerCv || null,
+      createdAt: new Date().toISOString(),
+    };
+
+    const atualizadas = [novaConfig, ...atuais].slice(0, 50);
+    await gravarConfiguracoesSalvas(atualizadas);
+
+    return res.status(201).json(novaConfig);
+  } catch (erro) {
+    console.error('Erro em POST /api/configurations:', erro.message);
+    return res.status(500).json({
+      error: 'Falha ao gravar a configuração no servidor.',
+    });
+  }
+});
+
+app.delete('/api/configurations/:idOrCode', async (req, res) => {
+  try {
+    const chave = String(req.params.idOrCode || '').trim();
+    const atuais = await lerConfiguracoesSalvas();
+    const filtradas = atuais.filter(
+      (item) =>
+        item.id !== chave && item.code?.toUpperCase() !== chave.toUpperCase()
+    );
+
+    await gravarConfiguracoesSalvas(filtradas);
+    return res.json({
+      removed: atuais.length - filtradas.length,
+      configurations: filtradas,
+    });
+  } catch (erro) {
+    console.error('Erro em DELETE /api/configurations:', erro.message);
+    return res.status(500).json({
+      error: 'Falha ao remover a configuração.',
+    });
+  }
+});
+
+// Gravação permanente de mídia (modelos .glb, recortes .png, vídeos .webm e áudios)
+app.post(
+  '/api/vehicles/:slug/asset',
+  express.raw({ type: 'application/octet-stream', limit: '250mb' }),
+  async (req, res) => {
+    try {
+      const slug = req.params.slug.toLowerCase();
+      const slot = String(req.query.slot || 'model').toLowerCase();
+      const extBruta = String(req.headers['x-file-ext'] || '.glb').toLowerCase();
+      const ext = extBruta.startsWith('.') ? extBruta : `.${extBruta}`;
+
+      const extensoesValidas = SLOTS_PERMITIDOS[slot];
+      if (!extensoesValidas || !extensoesValidas.includes(ext)) {
+        return res.status(400).json({
+          error: `Formato ${ext} inválido para o slot "${slot}".`,
+        });
+      }
+
+      if (!Buffer.isBuffer(req.body) || req.body.length < 64) {
+        return res.status(400).json({
+          error: 'Arquivo vazio ou inválido enviado ao servidor.',
+        });
+      }
+
+      const vehicles = await lerJson('vehicles.json');
+      const veiculo = vehicles.find((item) => item.slug === slug);
+      if (!veiculo) {
+        return res.status(404).json({
+          error: 'Veículo não encontrado para instalação de mídia.',
+        });
+      }
+
+      const pastaVeiculo = path.join(PASTA_MEDIA_PUBLICA, slug);
+      await mkdir(pastaVeiculo, { recursive: true });
+
+      const existentes = await readdir(pastaVeiculo);
+      for (const nomeAtual of existentes) {
+        const lower = nomeAtual.toLowerCase();
+        if (extensoesValidas.some((e) => lower === `${slot}${e}`)) {
+          await unlink(path.join(pastaVeiculo, nomeAtual)).catch(() => {});
+        }
+      }
+
+      const nomeFinal = `${slot}${ext}`;
+      await writeFile(path.join(pastaVeiculo, nomeFinal), req.body);
+
+      const atualizado = await enriquecerVeiculo(veiculo);
+      return res.json({
+        message: `Arquivo ${nomeFinal} gravado em ${veiculo.name}.`,
+        savedPath: `/media/${slug}/${nomeFinal}`,
+        vehicle: atualizado,
+      });
+    } catch (erro) {
+      console.error('Erro em POST /api/vehicles/:slug/asset:', erro.message);
+      return res.status(500).json({
+        error: 'Falha ao gravar o arquivo na pasta do veículo.',
+      });
+    }
+  }
+);
+
 app.use((req, res) => {
   res.status(404).json({
     error: 'Rota não encontrada na API da Velocity.',
@@ -162,6 +430,7 @@ app.use((req, res) => {
 
 app.listen(PORT, () => {
   console.log(`Servidor Velocity ativo em http://localhost:${PORT}`);
-  console.log(`Marcas:   http://localhost:${PORT}/api/brands`);
-  console.log(`Veículos: http://localhost:${PORT}/api/vehicles`);
+  console.log(`Marcas:        http://localhost:${PORT}/api/brands`);
+  console.log(`Veículos:      http://localhost:${PORT}/api/vehicles`);
+  console.log(`Configurações: http://localhost:${PORT}/api/configurations`);
 });

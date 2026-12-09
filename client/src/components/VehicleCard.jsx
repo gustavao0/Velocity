@@ -1,17 +1,38 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useLanguage } from '../context/LanguageContext.jsx';
+import BrandLogo from './BrandLogo.jsx';
 import './VehicleCard.css';
 
 function VehicleCard({ veiculo, indice = 0 }) {
-  const cores = veiculo.colors || [];
-  const [corSelecionada, setCorSelecionada] = useState(cores[0] || null);
+  const { tx, ehIngles, traduzirVeiculo } = useLanguage();
+  const localeNum = ehIngles ? 'en-US' : 'pt-BR';
+
+  const dados = traduzirVeiculo(veiculo);
+  const cores = dados.colors || [];
+
+  const [corSelecionadaId, setCorSelecionadaId] = useState(
+    cores[0]?.id || null
+  );
   const [imagemFalhou, setImagemFalhou] = useState(false);
   const [emHover, setEmHover] = useState(false);
   const videoRef = useRef(null);
 
-  const fotoPrincipal = !imagemFalhou ? veiculo.assets?.cardImage : null;
-  const videoHover = veiculo.assets?.hoverVideo || null;
-  const corDestaque = corSelecionada?.hex || '#d5001c';
+  useEffect(() => {
+    setImagemFalhou(false);
+  }, [dados.assets?.cardImage]);
+
+  useEffect(() => {
+    if (!cores.some((c) => c.id === corSelecionadaId)) {
+      setCorSelecionadaId(cores[0]?.id || null);
+    }
+  }, [cores, corSelecionadaId]);
+
+  const corSelecionada =
+    cores.find((c) => c.id === corSelecionadaId) || cores[0] || null;
+
+  const fotoPrincipal = !imagemFalhou ? dados.assets?.cardImage : null;
+  const videoHover = dados.assets?.hoverVideo || null;
 
   function iniciarHover() {
     setEmHover(true);
@@ -30,31 +51,32 @@ function VehicleCard({ veiculo, indice = 0 }) {
 
   return (
     <article
-      className={`porsche-card ${emHover ? 'is-hovered' : ''}`}
+      className={`p-model-card ${emHover ? 'is-hovered' : ''}`}
       data-reveal="up"
-      style={{
-        '--reveal-delay': `${(indice % 3) * 85}ms`,
-        '--vehicle-accent': corDestaque,
-      }}
+      style={{ '--reveal-delay': `${(indice % 2) * 85}ms` }}
       onMouseEnter={iniciarHover}
       onMouseLeave={encerrarHover}
     >
+      {/* Palco fotográfico limpo de estúdio escuro + vídeo silencioso no hover */}
       <Link
-        to={`/vehicle/${veiculo.slug}`}
-        className="porsche-card-stage"
-        aria-label={`Explorar ${veiculo.brandName} ${veiculo.name}`}
+        to={`/vehicle/${dados.slug}`}
+        className="p-model-media"
+        aria-label={tx(
+          `Explorar ${dados.brandName} ${dados.name}`,
+          `Explore ${dados.brandName} ${dados.name}`
+        )}
       >
         {fotoPrincipal ? (
           <img
             src={fotoPrincipal}
-            alt={`${veiculo.brandName} ${veiculo.name}`}
-            className="porsche-card-img"
+            alt={`${dados.brandName} ${dados.name}`}
+            className="p-model-img"
             loading="lazy"
             onError={() => setImagemFalhou(true)}
           />
         ) : (
-          <div className="porsche-card-studio-fallback">
-            <span className="porsche-card-watermark">{veiculo.heroBadge || veiculo.name}</span>
+          <div className="p-model-fallback">
+            <span>{dados.heroBadge || dados.name}</span>
           </div>
         )}
 
@@ -62,7 +84,7 @@ function VehicleCard({ veiculo, indice = 0 }) {
           <video
             ref={videoRef}
             src={videoHover}
-            className="porsche-card-video"
+            className="p-model-video"
             muted
             loop
             playsInline
@@ -70,66 +92,100 @@ function VehicleCard({ veiculo, indice = 0 }) {
           />
         )}
 
-        <div className="porsche-card-scrim" />
-
-        <div className="porsche-card-top-badges">
-          <span className="porsche-badge-pill">{veiculo.generation}</span>
-          <span className="porsche-badge-pill is-subtle">{veiculo.drivetrain.split(' ')[1] || veiculo.category}</span>
-        </div>
-
-        <div className="porsche-card-stage-heading">
-          <span className="porsche-card-brand">{veiculo.brandName}</span>
-          <h2 className="porsche-card-model">{veiculo.name}</h2>
+        <div className="p-model-top-tags">
+          <span className="p-model-chip">{dados.generation}</span>
+          <span className="p-model-chip">{dados.category}</span>
         </div>
       </Link>
 
-      <div className="porsche-card-content">
-        <p className="porsche-card-tagline">{veiculo.tagline || veiculo.summary}</p>
+      {/* Corpo branco arquitetônico padrão Porsche Showroom */}
+      <div className="p-model-body">
+        <div className="p-model-heading-row">
+          <div>
+            <div className="p-model-brand-line">
+              <BrandLogo slug={dados.brandSlug} size={16} />
+              <span className="p-model-brand">{dados.brandName}</span>
+            </div>
+            <h2 className="p-model-title">
+              <Link to={`/vehicle/${dados.slug}`}>{dados.name}</Link>
+            </h2>
+          </div>
 
-        {veiculo.telemetry && (
-          <div className="porsche-card-telemetry">
-            <div className="telemetry-cell">
-              <span className="telemetry-number">
-                {veiculo.telemetry.zeroToHundred.toLocaleString('pt-BR', { minimumFractionDigits: 1 })} s
-              </span>
-              <span className="telemetry-caption">0 – 100 km/h</span>
+          <Link
+            to={`/vehicle/${dados.slug}`}
+            className="p-model-arrow"
+            aria-hidden="true"
+            tabIndex={-1}
+          >
+            →
+          </Link>
+        </div>
+
+        <p className="p-model-tagline">{dados.tagline || dados.summary}</p>
+
+        {dados.telemetry && (
+          <div className="p-model-metrics">
+            <div className="p-metric-col">
+              <strong>
+                {dados.telemetry.zeroToHundred.toLocaleString(localeNum, {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                })}{' '}
+                s
+              </strong>
+              <span>0 – 100 km/h</span>
             </div>
-            <div className="telemetry-cell">
-              <span className="telemetry-number">{veiculo.telemetry.powerCv} cv</span>
-              <span className="telemetry-caption">Potência</span>
+            <div className="p-metric-col">
+              <strong>
+                {dados.telemetry.powerCv} {tx('cv', 'hp')}
+              </strong>
+              <span>{tx('Potência', 'Output')}</span>
             </div>
-            <div className="telemetry-cell">
-              <span className="telemetry-number">{veiculo.telemetry.topSpeedKmh} km/h</span>
-              <span className="telemetry-caption">Vel. Máx.</span>
+            <div className="p-metric-col">
+              <strong>{dados.telemetry.topSpeedKmh} km/h</strong>
+              <span>{tx('Vel. máxima', 'Top speed')}</span>
             </div>
           </div>
         )}
 
         {cores.length > 0 && (
-          <div className="porsche-card-paints">
-            <div className="paints-swatches" role="group" aria-label={`Cores de fábrica do ${veiculo.name}`}>
+          <div className="p-model-paints">
+            <div
+              className="p-swatches-list"
+              role="group"
+              aria-label={tx(
+                `Pinturas originais do ${dados.name}`,
+                `Factory paints for ${dados.name}`
+              )}
+            >
               {cores.map((cor) => (
                 <button
                   key={cor.id}
                   type="button"
-                  className={`paint-dot ${corSelecionada?.id === cor.id ? 'is-selected' : ''}`}
+                  className={`p-paint-swatch ${
+                    corSelecionada?.id === cor.id ? 'is-selected' : ''
+                  }`}
                   style={{ backgroundColor: cor.hex }}
                   title={`${cor.name} (${cor.finish})`}
-                  aria-label={`Selecionar cor ${cor.name}`}
-                  onClick={() => setCorSelecionada(cor)}
+                  aria-label={`${tx('Cor', 'Color')} ${cor.name}`}
+                  onClick={() => setCorSelecionadaId(cor.id)}
                 />
               ))}
             </div>
-            <span className="paints-label">{corSelecionada?.name}</span>
+            <span className="p-paint-name">
+              {corSelecionada
+                ? `${corSelecionada.name} · ${corSelecionada.finish}`
+                : ''}
+            </span>
           </div>
         )}
 
-        <div className="porsche-card-actions">
-          <Link to={`/vehicle/${veiculo.slug}`} className="porsche-btn-primary">
-            Explorar Modelo
+        <div className="p-model-actions">
+          <Link to={`/vehicle/${dados.slug}`} className="p-btn-dark">
+            {tx('Explorar modelo', 'Explore model')}
           </Link>
-          <Link to={`/configurator/${veiculo.slug}`} className="porsche-btn-secondary">
-            Configurar →
+          <Link to={`/configurator/${dados.slug}`} className="p-btn-outline">
+            {tx('Configurar 3D', '3D Studio')}
           </Link>
         </div>
       </div>
