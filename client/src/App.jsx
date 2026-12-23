@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
-import StudioSyncModal from './components/StudioSyncModal.jsx';
 import Home from './pages/Home.jsx';
 import Collection from './pages/Collection.jsx';
 import VehicleDetails from './pages/VehicleDetails.jsx';
@@ -10,8 +9,11 @@ import Configurator from './pages/Configurator.jsx';
 import About from './pages/About.jsx';
 import { LanguageProvider } from './context/LanguageContext.jsx';
 import { useGlobalDragScroll, useSmoothScroll } from './hooks/useMotionEngine.js';
+import { repararRecortesDeCostas } from './utils/studioMediaBaker.js';
 import './App.css';
 import './pages/Pages.css';
+
+const CHAVE_CORRECAO_FRONTAL = 'velocity_front_812_svj_fixed_v1';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -26,6 +28,31 @@ function ScrollToTop() {
 function App() {
   useSmoothScroll();
   useGlobalDragScroll();
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(CHAVE_CORRECAO_FRONTAL) === 'ok') return;
+    } catch {
+      return;
+    }
+
+    let cancelado = false;
+    repararRecortesDeCostas(['ferrari-812-gts', 'lamborghini-aventador-svj'])
+      .then((qtd) => {
+        if (!cancelado && qtd > 0) {
+          try {
+            localStorage.setItem(CHAVE_CORRECAO_FRONTAL, 'ok');
+          } catch {
+            // Ignora bloqueio de storage
+          }
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelado = true;
+    };
+  }, []);
 
   return (
     <LanguageProvider>
@@ -43,7 +70,6 @@ function App() {
           </Routes>
         </main>
         <Footer />
-        <StudioSyncModal />
       </div>
     </LanguageProvider>
   );

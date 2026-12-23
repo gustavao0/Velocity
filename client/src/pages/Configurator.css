@@ -1,5 +1,7 @@
 .cfg-page {
   width: 100%;
+  background-color: #f5f5f3;
+  color: #0e0f12;
 }
 
 .cfg-status-screen {
@@ -16,7 +18,7 @@
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #969daa;
+  color: #5c616d;
   margin-bottom: 0.35rem;
 }
 
@@ -26,21 +28,23 @@
   font-weight: 700;
   letter-spacing: -0.03em;
   margin: 0;
+  color: #0e0f12;
 }
 
 .cfg-status-copy {
   margin-top: 1rem;
   max-width: 56ch;
-  color: #a4acb9;
+  color: #555963;
   line-height: 1.6;
 }
 
 /* =========================================================
-   1. DOCA SUPERIOR DOS 8 CARROS DE PERFIL SEM FUNDO
+   1. DOCA SUPERIOR DOS 7 CARROS (SHOWROOM CLARO PORSCHE)
    ========================================================= */
 .cfg-lineup-header {
-  padding: 1.8rem 0 1.65rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1.85rem 0 1.7rem;
+  background-color: #f5f5f3;
+  border-bottom: 1px solid rgba(14, 15, 18, 0.1);
 }
 
 .cfg-lineup-top-row {
@@ -54,11 +58,11 @@
 
 .cfg-main-heading {
   font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: clamp(1.75rem, 3.2vw, 2.45rem);
+  font-size: clamp(1.85rem, 3.2vw, 2.55rem);
   font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.05;
-  color: #ffffff;
+  color: #0e0f12;
   margin: 0;
 }
 
@@ -73,25 +77,30 @@
 }
 
 .cfg-code-loader input {
-  width: 245px;
-  padding: 0.56rem 0.85rem;
+  width: 250px;
+  padding: 0.58rem 0.88rem;
   border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.06);
-  color: #ffffff;
+  border: 1px solid rgba(14, 15, 18, 0.2);
+  background: #ffffff;
+  color: #0e0f12;
   font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
   font-size: 0.8rem;
 }
 
 .cfg-code-loader input::placeholder {
-  color: rgba(255, 255, 255, 0.48);
+  color: #777d8a;
+}
+
+.cfg-code-loader input:focus {
+  outline: none;
+  border-color: #0e0f12;
 }
 
 .cfg-code-loader button {
-  padding: 0.56rem 0.95rem;
+  padding: 0.58rem 1rem;
   border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid #0e0f12;
+  background: #0e0f12;
   color: #ffffff;
   font-size: 0.8rem;
   font-weight: 600;
@@ -100,15 +109,14 @@
 }
 
 .cfg-code-loader button:hover {
-  background: #ffffff;
-  border-color: #ffffff;
-  color: #0e0f12;
+  background: #272a32;
+  border-color: #272a32;
 }
 
 .cfg-models-dock {
   display: grid;
-  grid-template-columns: repeat(8, minmax(136px, 1fr));
-  gap: 0.6rem;
+  grid-template-columns: repeat(7, minmax(140px, 1fr));
+  gap: 0.65rem;
   overflow-x: auto;
   padding-bottom: 0.25rem;
   scrollbar-width: none;
@@ -119,36 +127,40 @@
 }
 
 .cfg-dock-card {
-  padding: 0.55rem 0.65rem 0.65rem;
+  padding: 0.6rem 0.7rem 0.7rem;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.03);
-  color: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(14, 15, 18, 0.1);
+  background: #ffffff;
+  color: #4b505c;
   text-align: left;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  box-shadow: 0 4px 14px rgba(10, 12, 16, 0.04);
   transition:
     background-color 0.22s ease,
     border-color 0.22s ease,
-    color 0.22s ease;
+    color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.22s ease;
 }
 
 .cfg-dock-card:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.28);
-  color: #ffffff;
+  border-color: rgba(14, 15, 18, 0.38);
+  color: #0e0f12;
+  transform: translateY(-2px);
 }
 
 .cfg-dock-card.is-active {
-  background: rgba(255, 255, 255, 0.13);
-  border-color: #ffffff;
-  color: #ffffff;
+  background: #ffffff;
+  border-color: #0e0f12;
+  box-shadow: 0 0 0 1.5px #0e0f12, 0 10px 24px rgba(10, 12, 16, 0.08);
+  color: #0e0f12;
 }
 
 .cfg-dock-thumb {
-  height: 54px;
+  height: 56px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -164,7 +176,7 @@
 
 .cfg-dock-thumb.is-cutout img {
   object-fit: contain;
-  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 8px 7px rgba(10, 12, 16, 0.22));
 }
 
 .cfg-dock-thumb.is-photo img {
@@ -179,15 +191,17 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.66rem;
-  opacity: 0.8;
+  font-size: 0.67rem;
+  font-weight: 600;
+  color: #636874;
 }
 
 .cfg-dock-meta strong {
   display: block;
   font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 700;
+  color: #0e0f12;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -198,6 +212,7 @@
    ========================================================= */
 .cfg-workspace-floor {
   padding: 2.25rem 0 5.5rem;
+  background-color: #f5f5f3;
 }
 
 .cfg-workspace-grid {
@@ -232,6 +247,7 @@
   background-color: #ffffff;
   color: #0e0f12;
   border: 1px solid rgba(14, 15, 18, 0.09);
+  box-shadow: 0 8px 24px rgba(10, 12, 16, 0.04);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

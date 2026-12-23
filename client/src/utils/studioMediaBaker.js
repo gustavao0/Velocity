@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { enviarAssetVeiculo } from '../services/api.js';
+import { buscarVeiculos, enviarAssetVeiculo } from '../services/api.js';
 import {
   criarTexturaSombraContato,
   prepararModeloGLB,
@@ -45,7 +45,7 @@ function canvasParaBlob(canvas, tipo, qualidade = 0.92) {
     canvas.toBlob(
       (blob) => {
         if (blob) resolve(blob);
-        else reject(new Error('Falha ao codificar imagem do estúdio.'));
+        else reject(new Error('Falha ao codificar recorte PNG.'));
       },
       tipo,
       qualidade
@@ -75,120 +75,6 @@ function carregarGltfAsync(url) {
   });
 }
 
-function gravarVideoHoverShowroom({
-  renderer,
-  scene,
-  camera,
-  tamY,
-  duracaoMs = 2100,
-}) {
-  return new Promise((resolve) => {
-    if (
-      typeof MediaRecorder === 'undefined' ||
-      typeof renderer.domElement.captureStream !== 'function'
-    ) {
-      resolve(null);
-      return;
-    }
-
-    const tipos = [
-      'video/webm;codecs=vp9',
-      'video/webm;codecs=vp8',
-      'video/webm',
-    ];
-    const mimeType = tipos.find((t) => MediaRecorder.isTypeSupported(t)) || '';
-    if (!mimeType) {
-      resolve(null);
-      return;
-    }
-
-    renderer.setSize(854, 480, false);
-    camera.fov = 35;
-    camera.aspect = 854 / 480;
-    camera.updateProjectionMatrix();
-
-    const stream = renderer.domElement.captureStream(30);
-    const pedacos = [];
-    let encerrado = false;
-
-    let recorder;
-    try {
-      recorder = new MediaRecorder(stream, {
-        mimeType,
-        videoBitsPerSecond: 2600000,
-      });
-    } catch {
-      stream.getTracks().forEach((t) => t.stop());
-      resolve(null);
-      return;
-    }
-
-    const finalizar = (blobFinal) => {
-      if (encerrado) return;
-      encerrado = true;
-      stream.getTracks().forEach((t) => t.stop());
-      resolve(blobFinal);
-    };
-
-    recorder.ondataavailable = (e) => {
-      if (e.data && e.data.size > 0) pedacos.push(e.data);
-    };
-
-    recorder.onstop = () => {
-      if (pedacos.length === 0) {
-        finalizar(null);
-        return;
-      }
-      finalizar(new Blob(pedacos, { type: 'video/webm' }));
-    };
-
-    recorder.onerror = () => finalizar(null);
-
-    const travaSeguranca = setTimeout(() => {
-      try {
-        if (recorder.state !== 'inactive') recorder.stop();
-      } catch {
-        finalizar(null);
-      }
-    }, duracaoMs + 1600);
-
-    const alvo = new THREE.Vector3(0, tamY * 0.44, 0);
-    const raio = 4.72;
-    const inicio = performance.now();
-    recorder.start();
-
-    function quadro(agora) {
-      if (encerrado) return;
-      const t = Math.min(1, (agora - inicio) / duracaoMs);
-      const suave = t * t * (3 - 2 * t);
-      // Movimento cinematográfico de estúdio: desliza do 3/4 dianteiro rumo ao perfil
-      const angulo = 0.64 + suave * 0.56;
-      const altura = tamY * (0.78 - suave * 0.14);
-
-      camera.position.set(
-        Math.cos(angulo) * raio,
-        altura,
-        Math.sin(angulo) * raio
-      );
-      camera.lookAt(alvo);
-      renderer.render(scene, camera);
-
-      if (t < 1) {
-        requestAnimationFrame(quadro);
-      } else {
-        clearTimeout(travaSeguranca);
-        try {
-          if (recorder.state !== 'inactive') recorder.stop();
-        } catch {
-          finalizar(null);
-        }
-      }
-    }
-
-    requestAnimationFrame(quadro);
-  });
-}
-
 function limparMemoriaGrupo(grupo) {
   grupo.traverse((obj) => {
     if (obj.geometry) obj.geometry.dispose();
@@ -208,13 +94,19 @@ function limparMemoriaGrupo(grupo) {
 }
 
 /**
- * Renderiza e grava no servidor os recortes sem fundo (profile.png e front.png),
- * as fotos de estúdio (card.jpg, gallery-1.jpg, gallery-2.jpg) e o vídeo de hover (hover.webm).
+ * Regrava exclusivamente profile.png e front.png (sem fundo) girados em 180°
+ * para modelos cujo eixo original apontava para trás (Ferrari 812 GTS e Aventador SVJ).
+ * Preserva intactas todas as fotografias reais (hero, card e gallery).
  */
-export async function gerarMidiaEstudioFrota(
-  listaVeiculos,
-  { inverter180 = false, incluirVideo = true, aoProgresso } = {}
+export async function repararRecortesDeCostas(
+  slugsAlvo = ['ferrari-812-gts', 'lamborghini-aventador-svj']
 ) {
+  const todos = await buscarVeiculos();
+  const lista = todos.filter(
+    (v) => slugsAlvo.includes(v.slug) && Boolean(v.assets?.model3d)
+  );
+  if (!lista.length) return 0;
+
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
     alpha: true,
@@ -224,6 +116,7 @@ export async function gerarMidiaEstudioFrota(
   renderer.setPixelRatio(1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.04;
+  renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 16 / 9, 0.1, 100);
@@ -241,16 +134,6 @@ export async function gerarMidiaEstudioFrota(
   luzRim.position.set(-6.2, 4.5, -4.8);
   scene.add(luzHemi, luzKey, luzRim);
 
-  const matPiso = new THREE.MeshStandardMaterial({
-    color: '#0e1015',
-    roughness: 0.72,
-    metalness: 0.18,
-  });
-  const piso = new THREE.Mesh(new THREE.CircleGeometry(26, 64), matPiso);
-  piso.rotation.x = -Math.PI / 2;
-  piso.position.y = -0.004;
-  scene.add(piso);
-
   const texSombra = criarTexturaSombraContato();
   const sombra = new THREE.Mesh(
     new THREE.PlaneGeometry(5.45, 2.62),
@@ -267,24 +150,11 @@ export async function gerarMidiaEstudioFrota(
   const palco = new THREE.Group();
   scene.add(palco);
 
-  const resultados = [];
+  let corrigidos = 0;
 
   try {
-    for (let i = 0; i < listaVeiculos.length; i += 1) {
-      const veiculo = listaVeiculos[i];
-      const urlModelo = veiculo?.assets?.model3d;
-      if (!urlModelo) continue;
-
-      if (aoProgresso) {
-        aoProgresso({
-          indice: i + 1,
-          total: listaVeiculos.length,
-          veiculo,
-          etapa: 'Carregando malha 3D...',
-        });
-      }
-
-      const gltf = await carregarGltfAsync(urlModelo);
+    for (const veiculo of lista) {
+      const gltf = await carregarGltfAsync(veiculo.assets.model3d);
       const corPadrao = veiculo.colors?.[0]?.hex || '#d5001c';
       const acabamentoPadrao = veiculo.colors?.[0]?.finish || 'Metálico';
       const rodaPadrao = veiculo.wheels?.[0]?.hex || '#cfd4d9';
@@ -298,22 +168,17 @@ export async function gerarMidiaEstudioFrota(
       );
 
       const autoInverter = detectarDirecaoFrenteX(preparado.orientationGroup);
-      const rotacaoFinal = (autoInverter ? Math.PI : 0) + (inverter180 ? Math.PI : 0);
-      preparado.orientationGroup.rotation.y = rotacaoFinal % (Math.PI * 2);
+      // Soma Math.PI (180°) para colocar a dianteira em +X (frente real e perfil apontando para a direita)
+      preparado.orientationGroup.rotation.y =
+        ((autoInverter ? Math.PI : 0) + Math.PI) % (Math.PI * 2);
 
       palco.add(preparado.root);
 
       const tamX = preparado.dimensions.x || 4.65;
-      const tamY = Math.max(1.18, preparado.dimensions.y || 1.38);
+      const tamY = Math.max(1.18, preparado.dimensions.y || 1.35);
       const tamZ = Math.max(1.85, preparado.dimensions.z || 2.02);
 
-      // MODO 1: FUNDO TRANSPARENTE (profile.png e front.png sem fundo!)
-      scene.background = null;
-      scene.fog = null;
-      piso.visible = false;
-      renderer.setClearColor(0x000000, 0);
-
-      // 1A. profile.png — 100% perfil puro apontando para a direita (+X)
+      // 1. profile.png — perfil puro sem fundo
       const wPerfil = 1360;
       const hPerfil = 600;
       const aspectPerfil = wPerfil / hPerfil;
@@ -338,7 +203,7 @@ export async function gerarMidiaEstudioFrota(
         new File([blobPerfil], 'profile.png', { type: 'image/png' })
       );
 
-      // 1B. front.png — 100% frente pura simétrica sem fundo
+      // 2. front.png — dianteira simétrica sem fundo (faróis e grade de frente!)
       const wFrente = 1200;
       const hFrente = 720;
       const aspectFrente = wFrente / hFrente;
@@ -363,85 +228,11 @@ export async function gerarMidiaEstudioFrota(
         new File([blobFrente], 'front.png', { type: 'image/png' })
       );
 
-      // MODO 2: ESTÚDIO ESCURO INFINITO PORSCHE (card.jpg, gallery-1.jpg, gallery-2.jpg)
-      const corEstudio = new THREE.Color('#0c0e13');
-      scene.background = corEstudio;
-      scene.fog = new THREE.Fog('#0c0e13', 8.2, 18.5);
-      piso.visible = true;
-      renderer.setClearColor(0x0c0e13, 1);
-
-      renderer.setSize(1280, 720, false);
-      camera.fov = 35;
-      camera.aspect = 1280 / 720;
-      camera.updateProjectionMatrix();
-
-      // 2A. card.jpg — 3/4 Dianteira Showroom
-      camera.position.set(3.68, tamY * 0.8, 2.95);
-      camera.lookAt(0, tamY * 0.44, 0);
-      renderer.render(scene, camera);
-      const blobCard = await canvasParaBlob(renderer.domElement, 'image/jpeg', 0.92);
-      await enviarAssetVeiculo(
-        veiculo.slug,
-        'card',
-        new File([blobCard], 'card.jpg', { type: 'image/jpeg' })
-      );
-
-      // 2B. gallery-1.jpg — 3/4 Traseira Showroom
-      camera.position.set(-3.75, tamY * 0.84, 2.88);
-      camera.lookAt(0, tamY * 0.46, 0);
-      renderer.render(scene, camera);
-      const blobGal1 = await canvasParaBlob(renderer.domElement, 'image/jpeg', 0.91);
-      await enviarAssetVeiculo(
-        veiculo.slug,
-        'gallery-1',
-        new File([blobGal1], 'gallery-1.jpg', { type: 'image/jpeg' })
-      );
-
-      // 2C. gallery-2.jpg — Ângulo Baixo Frontal de Engenharia (para o carrossel)
-      camera.position.set(3.18, tamY * 0.54, 2.18);
-      camera.lookAt(0.28, tamY * 0.42, 0);
-      renderer.render(scene, camera);
-      const blobGal2 = await canvasParaBlob(renderer.domElement, 'image/jpeg', 0.91);
-      const respFinal = await enviarAssetVeiculo(
-        veiculo.slug,
-        'gallery-2',
-        new File([blobGal2], 'gallery-2.jpg', { type: 'image/jpeg' })
-      );
-
-      // MODO 3: VÍDEO SILENCIOSO EM MOVIMENTO (hover.webm)
-      if (incluirVideo) {
-        if (aoProgresso) {
-          aoProgresso({
-            indice: i + 1,
-            total: listaVeiculos.length,
-            veiculo,
-            etapa: 'Gravando vídeo silencioso de hover...',
-          });
-        }
-
-        const blobVideo = await gravarVideoHoverShowroom({
-          renderer,
-          scene,
-          camera,
-          tamY,
-        });
-
-        if (blobVideo) {
-          await enviarAssetVeiculo(
-            veiculo.slug,
-            'hover',
-            new File([blobVideo], 'hover.webm', { type: 'video/webm' })
-          );
-        }
-      }
-
-      resultados.push(respFinal?.vehicle || veiculo);
+      corrigidos += 1;
       limparMemoriaGrupo(palco);
     }
   } finally {
     limparMemoriaGrupo(palco);
-    piso.geometry.dispose();
-    matPiso.dispose();
     sombra.geometry.dispose();
     sombra.material.dispose();
     texSombra.dispose();
@@ -450,5 +241,5 @@ export async function gerarMidiaEstudioFrota(
     renderer.dispose();
   }
 
-  return resultados;
+  return corrigidos;
 }

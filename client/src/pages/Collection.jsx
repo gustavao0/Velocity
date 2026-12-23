@@ -28,7 +28,7 @@ const NOTAS_MARCAS_EN = {
   toyota: {
     origin: 'Toyota City, Japan',
     identity:
-      'From unstoppable body-on-frame 4x4 durability to Gazoo Racing’s pure rear-wheel-drive sports cars.',
+      'Motorsport-bred Toyota Gazoo Racing engineering focused on 50:50 balance, inline-six turbo power and pure rear-wheel-drive agility.',
   },
   bmw: {
     origin: 'Munich, Germany',
@@ -52,7 +52,7 @@ function Collection() {
 
   const [marcas, setMarcas] = useState([]);
   const [veiculos, setVeiculos] = useState([]);
-  const [totalColecao, setTotalColecao] = useState(8);
+  const [totalColecao, setTotalColecao] = useState(7);
   const [marcaAtiva, setMarcaAtiva] = useState('');
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
@@ -93,8 +93,8 @@ function Collection() {
         if (ativo) {
           setErro(
             tx(
-              'Não foi possível conectar à API local (porta 3001). Confirme se o inicializador (iniciar.bat / dev.mjs) está em execução.',
-              'Could not connect to the local API (port 3001). Please ensure the launcher (iniciar.bat / dev.mjs) is running.'
+              'Não foi possível conectar ao servidor unificado em http://localhost:3000. Confirme se o iniciar.bat (ou node dev.mjs) está em execução.',
+              'Could not connect to the unified server at http://localhost:3000. Please ensure iniciar.bat (or node dev.mjs) is running.'
             )
           );
         }
@@ -116,7 +116,6 @@ function Collection() {
 
   return (
     <div className="p-collection-page">
-      {/* Cabeçalho editorial escuro integrado ao Header transparente */}
       <section className="p-collection-header" data-atmosphere-section="dark">
         <div className="container">
           <p className="p-collection-kicker">
@@ -127,8 +126,8 @@ function Collection() {
           </h1>
           <p className="p-collection-lead">
             {tx(
-              'Oito máquinas selecionadas com telemetria oficial verificada, pinturas originais de fábrica e estúdio 3D interativo em tempo real.',
-              'Eight curated machines featuring verified factory telemetry, OEM paint finishes and a real-time interactive 3D studio.'
+              'Sete máquinas esportivas selecionadas com telemetria oficial verificada, pinturas originais de fábrica e estúdio 3D interativo em tempo real.',
+              'Seven curated sports machines featuring verified factory telemetry, OEM paint finishes and a real-time interactive 3D studio.'
             )}
           </p>
 
@@ -193,7 +192,6 @@ function Collection() {
         </div>
       </section>
 
-      {/* Piso claro com fusão suave no scroll e grade ampla em 2 colunas */}
       <section className="p-collection-floor" data-atmosphere-section="light">
         <div className="container">
           <div className="p-collection-meta-bar">
@@ -208,8 +206,8 @@ function Collection() {
             </span>
             <span>
               {tx(
-                'Passe o mouse para prévia em movimento ou selecione uma pintura',
-                'Hover for motion preview or select a factory paint'
+                'Selecione uma pintura original de fábrica ou explore o dossiê completo',
+                'Select an OEM factory paint or explore the full technical dossier'
               )}
             </span>
           </div>

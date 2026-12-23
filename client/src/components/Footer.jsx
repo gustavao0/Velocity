@@ -11,7 +11,6 @@ const FROTA_RODAPE = [
   { slug: 'porsche-911-gt3', brand: 'Porsche', name: '911 GT3 RS' },
   { slug: 'ferrari-812-gts', brand: 'Ferrari', name: '812 GTS' },
   { slug: 'lamborghini-aventador-svj', brand: 'Lamborghini', name: 'Aventador SVJ' },
-  { slug: 'toyota-sw4', brand: 'Toyota', name: 'SW4 Diamond' },
   { slug: 'toyota-gr-supra', brand: 'Toyota', name: 'GR Supra' },
   { slug: 'bmw-x6', brand: 'BMW', name: 'X6' },
   { slug: 'mercedes-amg-sl-63', brand: 'Mercedes-AMG', name: 'SL 63' },
@@ -83,9 +82,8 @@ function Footer() {
   }
 
   return (
-    <footer className="pf-footer" data-atmosphere-section="dark">
+    <footer className="pf-footer">
       <div className="container">
-        {/* FAIXA SUPERIOR PADRÃO PORSCHE: REGIÃO / IDIOMA + CONEXÕES PROFISSIONAIS */}
         <div className="pf-top-bar">
           <div className="pf-region-block">
             <span className="pf-block-label">
@@ -165,7 +163,6 @@ function Footer() {
           </div>
         </div>
 
-        {/* GRADE DE NAVEGAÇÃO ARQUITETÔNICA */}
         <div className="pf-nav-grid">
           <div className="pf-nav-col">
             <h3 className="pf-col-title">
@@ -229,20 +226,19 @@ function Footer() {
             </h3>
             <p className="pf-tech-summary">
               {tx(
-                'Renderização física WebGL em tempo real (Three.js + DRACO), câmara acústica PCM com análise FFT de 28 bandas e API REST Node.js com persistência de especificações.',
-                'Real-time physical WebGL rendering (Three.js + DRACO), PCM acoustic chamber with 28-band FFT spectrum analysis and Node.js REST API build persistence.'
+                'Renderização física WebGL em tempo real (Three.js + DRACO), câmara acústica PCM com análise FFT de 28 bandas e servidor unificado Node.js/Vite.',
+                'Real-time physical WebGL rendering (Three.js + DRACO), PCM acoustic chamber with 28-band FFT spectrum analysis and unified Node.js/Vite server.'
               )}
             </p>
             <div className="pf-stack-pills">
               <span>React 18</span>
               <span>Three.js</span>
               <span>Web Audio API</span>
-              <span>Node.js REST</span>
+              <span>Node.js Unified</span>
             </div>
           </div>
         </div>
 
-        {/* ASSINATURA LEGAL & WORDMARK MONUMENTAL */}
         <div className="pf-bottom-bar">
           <div className="pf-legal-row">
             <span>

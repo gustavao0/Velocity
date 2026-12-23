@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import http from 'node:http';
 import crypto from 'node:crypto';
 import {
   readFile,
@@ -9,36 +10,40 @@ import {
   unlink,
   stat,
 } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PASTA_DATA = path.resolve(__dirname, './data');
 const PASTA_STORAGE = path.resolve(__dirname, '../storage');
 const ARQUIVO_CONFIGS = path.join(PASTA_STORAGE, 'configurations.json');
-const PASTA_MEDIA_PUBLICA = path.resolve(__dirname, '../../client/public/media');
+const PASTA_CLIENTE = path.resolve(__dirname, '../../client');
+const PASTA_MEDIA_PUBLICA = path.join(PASTA_CLIENTE, 'public/media');
+
+const PORT = Number(process.env.PORT) || 3000;
+const MODO_PRODUCAO =
+  process.env.NODE_ENV === 'production' || process.argv.includes('--prod');
 
 const app = express();
-const PORT = 3001;
+const httpServer = http.createServer(app);
 
 app.use(cors());
 app.use(express.json());
 
-const EXT_IMAGEM = ['.png', '.webp', '.jpg', '.jpeg', '.avif'];
-const EXT_VIDEO = ['.webm', '.mp4'];
+const EXT_IMAGEM = ['.jpg', '.jpeg', '.png', '.webp', '.avif'];
 const EXT_AUDIO = ['.mp3', '.wav', '.ogg', '.oga', '.m4a'];
 const EXT_MODELO_3D = ['.glb', '.gltf'];
 
 const SLOTS_PERMITIDOS = {
   model: EXT_MODELO_3D,
+  hero: EXT_IMAGEM,
   profile: EXT_IMAGEM,
   front: EXT_IMAGEM,
   rear: EXT_IMAGEM,
   card: EXT_IMAGEM,
   'gallery-1': EXT_IMAGEM,
   'gallery-2': EXT_IMAGEM,
-  hover: EXT_VIDEO,
-  hero: EXT_VIDEO,
+  'gallery-3': EXT_IMAGEM,
   engine: EXT_AUDIO,
 };
 
@@ -64,10 +69,11 @@ async function gravarConfiguracoesSalvas(lista) {
 }
 
 function gerarVelocityCode(veiculo) {
-  const base = String(veiculo.heroBadge || veiculo.name || 'CAR')
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, '')
-    .slice(0, 4) || 'SPEC';
+  const base =
+    String(veiculo.heroBadge || veiculo.name || 'CAR')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '')
+      .slice(0, 4) || 'SPEC';
   const sufixo = crypto.randomBytes(2).toString('hex').toUpperCase();
   return `VEL-${base}-${sufixo}`;
 }
@@ -102,26 +108,11 @@ async function inspecionarAssetsVeiculo(slug) {
     arquivos = [];
   }
 
-  let quadros360 = [];
-  try {
-    const pasta360 = path.join(pastaVeiculo, '360');
-    const itens360 = await readdir(pasta360);
-    quadros360 = itens360
-      .filter((nome) =>
-        EXT_IMAGEM.some((ext) => nome.toLowerCase().endsWith(ext))
-      )
-      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-      .map((nome) => `${basePublica}/360/${nome}`);
-  } catch {
-    quadros360 = [];
-  }
-
+  const hero = encontrarArquivo(arquivos, 'hero', EXT_IMAGEM);
   const card = encontrarArquivo(arquivos, 'card', EXT_IMAGEM);
   const profile = encontrarArquivo(arquivos, 'profile', EXT_IMAGEM);
   const front = encontrarArquivo(arquivos, 'front', EXT_IMAGEM);
   const rear = encontrarArquivo(arquivos, 'rear', EXT_IMAGEM);
-  const hoverVideo = encontrarArquivo(arquivos, 'hover', EXT_VIDEO);
-  const heroVideo = encontrarArquivo(arquivos, 'hero', EXT_VIDEO);
   const engineAudio = encontrarArquivo(arquivos, 'engine', EXT_AUDIO);
   const model3d = encontrarArquivo(arquivos, 'model', EXT_MODELO_3D);
 
@@ -141,16 +132,14 @@ async function inspecionarAssetsVeiculo(slug) {
 
   return {
     basePath: basePublica,
+    heroImage: await montarUrlComVersao(pastaVeiculo, basePublica, hero),
     cardImage: await montarUrlComVersao(pastaVeiculo, basePublica, card),
     profileImage: await montarUrlComVersao(pastaVeiculo, basePublica, profile),
     frontImage: await montarUrlComVersao(pastaVeiculo, basePublica, front),
     rearImage: await montarUrlComVersao(pastaVeiculo, basePublica, rear),
-    hoverVideo: await montarUrlComVersao(pastaVeiculo, basePublica, hoverVideo),
-    heroVideo: await montarUrlComVersao(pastaVeiculo, basePublica, heroVideo),
     engineAudio: await montarUrlComVersao(pastaVeiculo, basePublica, engineAudio),
     model3d: await montarUrlComVersao(pastaVeiculo, basePublica, model3d),
     gallery,
-    frames360: quadros360,
   };
 }
 
@@ -162,11 +151,15 @@ async function enriquecerVeiculo(veiculo) {
   };
 }
 
+// =========================================================
+// ROTAS DA API (/api/*)
+// =========================================================
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
-    service: 'velocity-api',
-    phase: 5,
+    service: 'velocity-unified-server',
+    mode: MODO_PRODUCAO ? 'production' : 'development',
+    port: PORT,
     timestamp: new Date().toISOString(),
   });
 });
@@ -225,15 +218,14 @@ app.get('/api/vehicles/:slug', async (req, res) => {
   }
 });
 
-// =========================================================
-// PERSISTÊNCIA FULL STACK DE CONFIGURAÇÕES 3D (VELOCITY CODE)
-// =========================================================
 app.get('/api/configurations', async (req, res) => {
   try {
     const lista = await lerConfiguracoesSalvas();
     const { vehicleSlug } = req.query;
     const filtradas = vehicleSlug
-      ? lista.filter((item) => item.vehicleSlug === String(vehicleSlug).toLowerCase())
+      ? lista.filter(
+          (item) => item.vehicleSlug === String(vehicleSlug).toLowerCase()
+        )
       : lista;
     return res.json(filtradas);
   } catch (erro) {
@@ -249,7 +241,8 @@ app.get('/api/configurations/:code', async (req, res) => {
     const alvo = String(req.params.code || '').trim().toUpperCase();
     const lista = await lerConfiguracoesSalvas();
     const encontrada = lista.find(
-      (item) => item.code?.toUpperCase() === alvo || item.id === req.params.code
+      (item) =>
+        item.code?.toUpperCase() === alvo || item.id === req.params.code
     );
 
     if (!encontrada) {
@@ -302,9 +295,7 @@ app.post('/api/configurations', async (req, res) => {
       code = gerarVelocityCode(veiculo);
     }
 
-    const tituloLimpo = String(customLabel || '')
-      .trim()
-      .slice(0, 48);
+    const tituloLimpo = String(customLabel || '').trim().slice(0, 48);
 
     const novaConfig = {
       id: crypto.randomUUID(),
@@ -361,7 +352,6 @@ app.delete('/api/configurations/:idOrCode', async (req, res) => {
   }
 });
 
-// Gravação permanente de mídia (modelos .glb, recortes .png, vídeos .webm e áudios)
 app.post(
   '/api/vehicles/:slug/asset',
   express.raw({ type: 'application/octet-stream', limit: '250mb' }),
@@ -422,15 +412,75 @@ app.post(
   }
 );
 
-app.use((req, res) => {
+// 404 exclusivo para rotas /api inexistentes
+app.use('/api', (req, res) => {
   res.status(404).json({
     error: 'Rota não encontrada na API da Velocity.',
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`Servidor Velocity ativo em http://localhost:${PORT}`);
-  console.log(`Marcas:        http://localhost:${PORT}/api/brands`);
-  console.log(`Veículos:      http://localhost:${PORT}/api/vehicles`);
-  console.log(`Configurações: http://localhost:${PORT}/api/configurations`);
-});
+// =========================================================
+// INTEGRAÇÃO UNIFICADA DO FRONT-END NO MESMO LOCALHOST
+// =========================================================
+async function iniciarServidorUnificado() {
+  if (!MODO_PRODUCAO) {
+    const vitePkgPath = path.join(
+      PASTA_CLIENTE,
+      'node_modules/vite/package.json'
+    );
+    const vitePkg = JSON.parse(await readFile(vitePkgPath, 'utf-8'));
+    const exportRoot = vitePkg.exports?.['.'];
+    const relEntry =
+      typeof exportRoot === 'string'
+        ? exportRoot
+        : exportRoot?.import?.default ||
+          exportRoot?.import ||
+          vitePkg.module ||
+          './dist/node/index.js';
+
+    const viteModuleUrl = pathToFileURL(
+      path.resolve(PASTA_CLIENTE, 'node_modules/vite', relEntry)
+    ).href;
+
+    const { createServer: createViteServer } = await import(viteModuleUrl);
+    const vite = await createViteServer({
+      root: PASTA_CLIENTE,
+      configFile: path.join(PASTA_CLIENTE, 'vite.config.js'),
+      server: {
+        middlewareMode: true,
+        hmr: { server: httpServer },
+      },
+      appType: 'spa',
+    });
+
+    app.use(vite.middlewares);
+  } else {
+    const pastaDist = path.join(PASTA_CLIENTE, 'dist');
+    app.use(express.static(pastaDist));
+    app.use((req, res, next) => {
+      if (req.method !== 'GET') return next();
+      res.sendFile(path.join(pastaDist, 'index.html'));
+    });
+  }
+
+  httpServer.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(
+        `\n[ERRO] A porta ${PORT} já está em uso por outra janela. Feche os terminais antigos e tente novamente.\n`
+      );
+      process.exit(1);
+    }
+    console.error('Erro no servidor HTTP:', err);
+  });
+
+  httpServer.listen(PORT, () => {
+    console.log('==========================================================');
+    console.log(` VELOCITY UNIFICADO (FRONT-END + API) ATIVO!`);
+    console.log(` Site Principal : http://localhost:${PORT}`);
+    console.log(` API Veículos   : http://localhost:${PORT}/api/vehicles`);
+    console.log(` Configurações  : http://localhost:${PORT}/api/configurations`);
+    console.log('==========================================================');
+  });
+}
+
+iniciarServidorUnificado();

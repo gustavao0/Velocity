@@ -55,7 +55,6 @@ function RollingOdometerRow({
     [valor, decimais, locale]
   );
 
-  // Observador bidirecional: reativa o giro rápido tanto ao descer quanto ao subir a página
   useEffect(() => {
     const elemento = linhaRef.current;
     if (!elemento) return undefined;
@@ -221,8 +220,8 @@ function VehicleDetails() {
         } else {
           setErro(
             tx(
-              'Não foi possível conectar à API local (porta 3001). Confirme se o inicializador (iniciar.bat / dev.mjs) está em execução.',
-              'Could not connect to the local API (port 3001). Please ensure the launcher (iniciar.bat / dev.mjs) is running.'
+              'Não foi possível conectar ao servidor unificado em http://localhost:3000. Confirme se o iniciar.bat (ou node dev.mjs) está em execução.',
+              'Could not connect to the unified server at http://localhost:3000. Please ensure iniciar.bat (or node dev.mjs) is running.'
             )
           );
         }
@@ -237,7 +236,6 @@ function VehicleDetails() {
     };
   }, [slug, tentativa]);
 
-  // Inicializa o motor acústico real apenas quando o veículo muda (não reinicia ao trocar idioma)
   useEffect(() => {
     if (!veiculoBruto) return undefined;
 
@@ -342,7 +340,7 @@ function VehicleDetails() {
         setVeiculoBruto(resp.vehicle);
       }
     } catch {
-      // Mantém reprodução local caso o servidor esteja offline
+      // Mantém reprodução local caso a gravação falhe
     } finally {
       setSalvandoAudio(false);
       e.target.value = '';
@@ -351,7 +349,7 @@ function VehicleDetails() {
 
   if (carregando) {
     return (
-      <section className="gt-status-screen" data-atmosphere-section="dark">
+      <section className="gt-status-screen" data-atmosphere-section="light">
         <div className="container">
           <p className="gt-kicker">
             {tx('Sincronizando Engenharia', 'Syncing Engineering')}
@@ -366,7 +364,7 @@ function VehicleDetails() {
 
   if (naoEncontrado) {
     return (
-      <section className="gt-status-screen" data-atmosphere-section="dark">
+      <section className="gt-status-screen" data-atmosphere-section="light">
         <div className="container">
           <p className="gt-kicker">{tx('Código 404', 'Error 404')}</p>
           <h1 className="gt-status-title">
@@ -379,7 +377,7 @@ function VehicleDetails() {
             )}
           </p>
           <div className="gt-cta-group">
-            <Link to="/collection" className="gt-btn gt-btn-solid-light">
+            <Link to="/collection" className="gt-btn gt-btn-solid-dark">
               {tx('Voltar para a Coleção', 'Back to Collection')}
             </Link>
           </div>
@@ -390,24 +388,24 @@ function VehicleDetails() {
 
   if (erro || !veiculo) {
     return (
-      <section className="gt-status-screen" data-atmosphere-section="dark">
+      <section className="gt-status-screen" data-atmosphere-section="light">
         <div className="container">
           <p className="gt-kicker">
             {tx('Conexão Offline', 'Connection Offline')}
           </p>
           <h1 className="gt-status-title">
-            {tx('API local não detectada', 'Local API not detected')}
+            {tx('Servidor local não detectado', 'Local server not detected')}
           </h1>
           <p className="gt-body-copy">{erro}</p>
           <div className="gt-cta-group">
             <button
               type="button"
-              className="gt-btn gt-btn-solid-light"
+              className="gt-btn gt-btn-solid-dark"
               onClick={() => setTentativa((v) => v + 1)}
             >
               {tx('Tentar novamente', 'Try again')}
             </button>
-            <Link to="/collection" className="gt-btn gt-btn-hairline-light">
+            <Link to="/collection" className="gt-btn gt-btn-hairline-dark">
               {tx('Coleção', 'Collection')}
             </Link>
           </div>
@@ -416,21 +414,22 @@ function VehicleDetails() {
     );
   }
 
+  // Recorte 3D de perfil apenas para a abertura estilo Porsche
   const temRecorteHero = Boolean(veiculo.assets?.profileImage);
   const fotoHero = veiculo.assets?.profileImage || veiculo.assets?.cardImage;
 
-  const temRecorteFrontal = Boolean(
-    veiculo.assets?.frontImage || veiculo.assets?.profileImage
-  );
+  // Recorte 3D frontal apenas para o Odômetro e para a Câmara de Som Real
+  const temRecorteFrontal = Boolean(veiculo.assets?.frontImage);
   const fotoFrontal =
     veiculo.assets?.frontImage ||
-    veiculo.assets?.profileImage ||
     veiculo.assets?.cardImage ||
     veiculo.assets?.gallery?.[0];
 
-  const fotosGaleria = [
-    veiculo.assets?.cardImage,
+  // Conjunto exclusivo de FOTOGRAFIAS REAIS para Destaques, Engenharia e Comparar
+  const fotosReais = [
     ...(veiculo.assets?.gallery || []),
+    veiculo.assets?.cardImage,
+    veiculo.assets?.heroImage,
   ].filter(Boolean);
 
   const abasTecnicas = veiculo.technicalTabs || [];
@@ -443,19 +442,22 @@ function VehicleDetails() {
       tag: h.tag,
       title: h.title,
       description: h.description,
-      image: fotosGaleria[(i + 1) % Math.max(1, fotosGaleria.length)] || fotoHero,
+      image: fotosReais[i % Math.max(1, fotosReais.length)] || veiculo.assets?.cardImage,
     })),
     ...abasTecnicas.map((t, i) => ({
       id: `tb-${t.id}`,
       tag: `${t.label} · ${t.metricValue}`,
       title: t.title,
       description: t.description,
-      image: fotosGaleria[i % Math.max(1, fotosGaleria.length)] || fotoHero,
+      image:
+        fotosReais[
+          (i + (veiculo.highlights?.length || 0)) % Math.max(1, fotosReais.length)
+        ] || veiculo.assets?.cardImage,
     })),
   ];
 
   const redlineRpm =
-    veiculo.soundProfile?.redlineRpm || veiculo.telemetry?.maxRpm || 7000;
+    veiculo.soundProfile?.redlineRpm || veiculo.telemetry?.maxRpm || 7500;
   const percentualRpm = Math.min(
     100,
     Math.max(6, (rpmAtual / redlineRpm) * 100)
@@ -513,7 +515,11 @@ function VehicleDetails() {
         </div>
       </div>
 
-      {/* 1. PALCO DE PERFIL PURO ESTILO PORSCHE 911 TARGA 4 GTS (SIGLA COM FADE ATRÁS) */}
+      {/* =======================================================
+          ZONA CLARA 1: HERO -> PERFORMANCE -> DESTAQUES -> ENGENHARIA
+         ======================================================= */}
+
+      {/* 1. PALCO DE PERFIL PURO ESTILO PORSCHE */}
       <section className="gt-hero-studio" data-atmosphere-section="light">
         <div className="container">
           <div
@@ -584,7 +590,7 @@ function VehicleDetails() {
         </div>
       </section>
 
-      {/* 2. ODÔMETRO RÁPIDO REVERSÍVEL (ESQUERDA) + CARRO DE FRENTE SEM FUNDO (DIREITA) */}
+      {/* 2. ODÔMETRO REVERSÍVEL + CARRO DE FRENTE SEM FUNDO */}
       <section
         id="performance"
         className="gt-telemetry-section"
@@ -676,19 +682,19 @@ function VehicleDetails() {
         </div>
       </section>
 
-      {/* 3. DESTAQUES ARRASTÁVEIS COM O MOUSE */}
+      {/* 3. DESTAQUES COM FOTOGRAFIAS REAIS (MANTÉM FUNDO CLARO — SEM TRANSIÇÃO PRECOCE) */}
       <section
         id="destaques"
         className="gt-highlights-section"
-        data-atmosphere-section="dark"
+        data-atmosphere-section="light"
       >
         <div className="container">
           <div className="gt-highlights-top" data-reveal="up">
             <div>
-              <p className="gt-section-label">
+              <p className="gt-section-label is-dark">
                 {tx('Destaques', 'Highlights')}
               </p>
-              <h2 className="gt-section-heading">
+              <h2 className="gt-section-heading is-dark">
                 {tx(
                   `A essência mecânica do ${veiculo.name}.`,
                   `The mechanical essence of the ${veiculo.name}.`
@@ -723,7 +729,7 @@ function VehicleDetails() {
         </div>
       </section>
 
-      {/* 4. DOSSIÊ DE ENGENHARIA EM ABAS */}
+      {/* 4. DOSSIÊ DE ENGENHARIA EM ABAS COM FOTOGRAFIAS REAIS (MANTÉM FUNDO CLARO) */}
       {abasTecnicas.length > 0 && abaSelecionada && (
         <section
           id="engenharia"
@@ -783,14 +789,14 @@ function VehicleDetails() {
               </div>
 
               <div className="gt-tab-visual">
-                {fotosGaleria.length > 0 && (
+                {fotosReais.length > 0 && (
                   <img
                     src={
                       abaSelecionada.id === 'exterior'
-                        ? fotosGaleria[0]
+                        ? fotosReais[0]
                         : abaSelecionada.id === 'chassis'
-                          ? fotosGaleria[1] || fotosGaleria[0]
-                          : fotosGaleria[2] || fotosGaleria[0]
+                          ? fotosReais[1] || fotosReais[0]
+                          : fotosReais[2] || fotosReais[0]
                     }
                     alt={`${abaSelecionada.label} - ${veiculo.name}`}
                   />
@@ -800,6 +806,10 @@ function VehicleDetails() {
           </div>
         </section>
       )}
+
+      {/* =======================================================
+          1ª TRANSIÇÃO (CLARO -> ESCURO): SOM REAL + ESTÚDIO 3D
+         ======================================================= */}
 
       {/* 5. CÂMARA ACÚSTICA REAL + VISÃO FRONTAL ANIMADA DO VEÍCULO */}
       <section
@@ -813,7 +823,6 @@ function VehicleDetails() {
             data-reveal="up"
             style={{ '--rev-energy': energiaSom.toFixed(3) }}
           >
-            {/* Coluna Esquerda: Carro de Frente Animado + Assinatura Mecânica */}
             <div className="gt-sound-info">
               <p className="gt-section-label">
                 {tx('Acústica Real em Corrida', 'Real Track Acoustics')}
@@ -877,8 +886,8 @@ function VehicleDetails() {
                       )
                     : possuiAudioReal
                       ? tx(
-                          'Gravação real de motor sincronizada',
-                          'Real engine recording synchronized'
+                          'Gravação longa de motor real sincronizada',
+                          'Long real engine recording synchronized'
                         )
                       : tx(
                           `Adicione engine.mp3 em public/media/${veiculo.slug}/`,
@@ -888,7 +897,6 @@ function VehicleDetails() {
               </div>
             </div>
 
-            {/* Coluna Direita: Contagiros Digital + Espectro Real de 28 Frequências */}
             <div
               className={`gt-tachometer-console ${
                 ouvindoMotor ? 'is-revving' : ''
@@ -969,19 +977,19 @@ function VehicleDetails() {
         </div>
       </section>
 
-      {/* 6. ESTÚDIO INTERATIVO 3D */}
+      {/* 6. ESTÚDIO INTERATIVO 3D (PERMANECE NA MESMA ZONA ESCURA DO SOM REAL) */}
       <section
         id="perspectivas"
         className="gt-studio-section"
-        data-atmosphere-section="light"
+        data-atmosphere-section="dark"
       >
         <div className="container">
           <div className="gt-studio-header" data-reveal="up">
             <div>
-              <p className="gt-section-label is-dark">
+              <p className="gt-section-label">
                 {tx('De Todas as Perspectivas', 'From Every Perspective')}
               </p>
-              <h2 className="gt-section-heading is-dark">
+              <h2 className="gt-section-heading">
                 {tx(
                   `Gire o ${veiculo.name} em 3D e personalize em tempo real.`,
                   `Rotate the ${veiculo.name} in 3D and customize in real time.`
@@ -990,7 +998,7 @@ function VehicleDetails() {
             </div>
             <Link
               to={`/configurator/${veiculo.slug}`}
-              className="gt-btn gt-btn-solid-dark"
+              className="gt-btn gt-btn-solid-light"
             >
               {tx(
                 'Abrir Configurador em Tela Cheia →',
@@ -1081,7 +1089,7 @@ function VehicleDetails() {
 
               <Link
                 to={`/configurator/${veiculo.slug}`}
-                className="gt-btn gt-btn-solid-dark gt-full-width"
+                className="gt-btn gt-btn-solid-light gt-full-width"
               >
                 {tx('Abrir Estúdio Completo', 'Open Full 3D Studio')}
               </Link>
@@ -1090,7 +1098,9 @@ function VehicleDetails() {
         </div>
       </section>
 
-      {/* 7. COMPARATIVO DIRETO ENTRE MODELOS */}
+      {/* =======================================================
+          2ª TRANSIÇÃO (ESCURO -> CLARO): COMPARATIVO COM FOTOS REAIS
+         ======================================================= */}
       {outrosVeiculos.length >= 2 && (
         <section
           id="comparar"
@@ -1134,9 +1144,11 @@ function VehicleDetails() {
                 const item = coluna.dados;
                 if (!item) return null;
 
-                const miniatura =
-                  item.assets?.profileImage || item.assets?.cardImage;
-                const ehRecorteMini = Boolean(item.assets?.profileImage);
+                // Usa exclusivamente fotografia real no comparativo
+                const fotoComparativo =
+                  item.assets?.cardImage ||
+                  item.assets?.gallery?.[0] ||
+                  item.assets?.heroImage;
 
                 return (
                   <div key={`${item.slug}-${idx}`} className="gt-compare-col">
@@ -1164,14 +1176,10 @@ function VehicleDetails() {
                       )}
                     </div>
 
-                    <div
-                      className={`gt-compare-thumb ${
-                        ehRecorteMini ? 'is-cutout' : ''
-                      }`}
-                    >
-                      {miniatura && (
+                    <div className="gt-compare-thumb">
+                      {fotoComparativo && (
                         <img
-                          src={miniatura}
+                          src={fotoComparativo}
                           alt={`${item.brandName} ${item.name}`}
                           loading="lazy"
                         />
@@ -1234,8 +1242,8 @@ function VehicleDetails() {
               })}
             </div>
           </div>
-        </section>
-      )}
+        </div>
+      </section>
     </div>
   );
 }

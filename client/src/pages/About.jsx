@@ -35,12 +35,12 @@ const PILARES_ENGENHARIA = [
     tituloPt: 'Câmara Sonora PCM com Espectro FFT de 28 Bandas',
     tituloEn: 'PCM Sound Chamber with 28-Band FFT Spectrum',
     descPt:
-      'Zero sintetizadores artificiais: o sistema pré-decodifica gravações reais de motor via Web Audio API, remove silêncios iniciais por análise RMS e sincroniza o contagiros e a ressonância física do veículo em tempo real.',
+      'Zero sintetizadores artificiais: o sistema pré-decodifica gravações longas reais de motores V8, V10 e V12 via Web Audio API, remove silêncios nas extremidades por análise RMS e sincroniza o contagiros e a ressonância física em tempo real.',
     descEn:
-      'Zero artificial synthesizers: the audio engine pre-decodes real exhaust recordings via Web Audio API, trims leading silence using RMS analysis and syncs the tachometer and vehicle resonance in real time.',
-    metricVal: '8 / 8',
-    metricPt: 'Motores reais gravados com resposta instantânea',
-    metricEn: 'Recorded real engines with zero-latency trigger',
+      'Zero artificial synthesizers: the audio engine pre-decodes long real V8, V10 and V12 recordings via Web Audio API, trims dead silence using RMS analysis and syncs the tachometer and physical resonance in real time.',
+    metricVal: '7 / 7',
+    metricPt: 'Gravações longas reais (V8 · V10 · V12) sem latência',
+    metricEn: 'Long real engine recordings (V8 · V10 · V12) with instant trigger',
   },
   {
     num: '03',
@@ -49,26 +49,26 @@ const PILARES_ENGENHARIA = [
     tituloPt: 'Fusão Líquida de Cor no Scroll & Odômetro Reversível',
     tituloEn: 'Scroll-Linked RGB Fusion & Reversible Odometer',
     descPt:
-      'Interpolação contínua de canais RGB acoplada à posição de rolagem com curva Hermite smoothstep — eliminando trocas bruscas de tema — combinada a roletes numéricos e revelações bidirecionais ao subir e descer.',
+      'Interpolação contínua de canais RGB acoplada à posição de rolagem com curva Hermite smoothstep — controlada em zonas editoriais limpas — combinada a roletes numéricos e revelações bidirecionais ao subir e descer.',
     descEn:
-      'Continuous RGB channel interpolation bound to scroll position via Hermite smoothstep curves — eliminating harsh theme switches — paired with bidirectional mechanical odometer reels scrolling down or up.',
+      'Continuous RGB channel interpolation bound to scroll position via Hermite smoothstep curves — governed by clean editorial zones — paired with bidirectional mechanical odometer reels scrolling down or up.',
     metricVal: 'Smoothstep',
     metricPt: 'Inércia física Lenis + transições bidirecionais',
     metricEn: 'Lenis physical inertia + bidirectional transitions',
   },
   {
     num: '04',
-    tagPt: 'Arquitetura Full Stack',
-    tagEn: 'Full-Stack Architecture',
-    tituloPt: 'API REST Node.js, Pipeline Binário & Velocity Code',
-    tituloEn: 'Node.js REST API, Binary Pipeline & Velocity Code',
+    tagPt: 'Servidor Unificado Full Stack',
+    tagEn: 'Unified Full-Stack Server',
+    tituloPt: 'Node.js + Vite Integrados na Mesma Porta & Velocity Code',
+    tituloEn: 'Single-Port Node.js + Vite Runtime & Velocity Code',
     descPt:
-      'Backend Express responsável por inspecionar dinamicamente os diretórios de mídia de cada veículo, gravar recortes PNG/vídeos WebM gerados em estúdio offscreen e persistir configurações 3D compartilháveis por código.',
+      'Arquitetura unificada em http://localhost:3000 onde o Express serve tanto a interface React/Vite quanto a API REST, inspecionando fotografias reais, recortes PNG, malhas GLB e persistindo builds 3D compartilháveis.',
     descEn:
-      'Express backend dynamically inspecting per-vehicle media directories, storing transparent PNG cutouts and WebM hover videos baked offscreen, and persisting shareable 3D builds via unique Velocity Codes.',
-    metricVal: 'REST API',
-    metricPt: 'Persistência real em disco + cache-busting automático',
-    metricEn: 'Persistent disk storage + automatic cache-busting',
+      'Unified single-port runtime at http://localhost:3000 where Express serves both the React/Vite frontend and the REST API, inspecting real photography, PNG cutouts, GLB meshes and persisting shareable 3D builds.',
+    metricVal: 'Port 3000',
+    metricPt: 'Front-end + API unificados com persistência em disco',
+    metricEn: 'Unified Frontend + REST API with disk persistence',
   },
 ];
 
@@ -83,13 +83,13 @@ const ESPECIFICACOES_STACK = [
       'Modular component architecture with bilingual Context API (PT/EN), real-time interpolated CSS Variables and drag-to-scroll rails.',
   },
   {
-    camadaPt: 'Estúdio 3D & Mídia Offscreen',
-    camadaEn: '3D Studio & Offscreen Media',
-    tecnologias: 'Three.js · GLTFLoader · WebAssembly DRACO · MediaRecorder',
+    camadaPt: 'Estúdio 3D & Fotografia Real',
+    camadaEn: '3D Studio & Real Photography',
+    tecnologias: 'Three.js · GLTFLoader · WebAssembly DRACO · Editorial Media',
     detalhePt:
-      'Carregamento assíncrono de malhas .GLB/.GLTF reais e estúdio fotográfico automatizado que gera recortes transparentes e vídeos silenciosos.',
+      'Combina fotografias automotivas reais nos cards e dossiês com recortes sem fundo e malhas .GLB interativas no estúdio 3D.',
     detalheEn:
-      'Asynchronous loading of real .GLB/.GLTF meshes plus an automated offscreen photo studio baking transparent cutouts and silent hover videos.',
+      'Combines real-world automotive photography across cards and dossiers with transparent cutouts and interactive .GLB meshes in the 3D studio.',
   },
   {
     camadaPt: 'Áudio & Telemetria Física',
@@ -101,13 +101,13 @@ const ESPECIFICACOES_STACK = [
       'Real-time acoustic energy extraction driving a 28-band frequency visualizer, progressive RPM climb and subtle chassis resonance.',
   },
   {
-    camadaPt: 'Servidor & Persistência',
-    camadaEn: 'Backend & Persistence',
-    tecnologias: 'Node.js · Express · File System Binary Streams · REST JSON',
+    camadaPt: 'Servidor Unificado & API',
+    camadaEn: 'Unified Server & REST API',
+    tecnologias: 'Node.js · Express · Vite Middleware · File System Streams',
     detalhePt:
-      'Endpoints dedicados para catálogo enriquecido, upload permanente de ativos 3D/áudio e gerenciamento completo de builds (Velocity Code).',
+      'Processo único servindo aplicação e rotas /api na mesma origem (localhost:3000), com gerenciamento CRUD completo de Velocity Codes.',
     detalheEn:
-      'Dedicated endpoints for asset-enriched catalog delivery, permanent binary 3D/audio uploads and full CRUD management of Velocity Codes.',
+      'Single-process runtime serving both client and /api routes on the same origin (localhost:3000), with full CRUD management of Velocity Codes.',
   },
 ];
 
@@ -152,13 +152,12 @@ function About() {
   );
 
   const totalModelos3D = useMemo(
-    () => veiculos.filter((v) => Boolean(v.assets?.model3d)).length || 8,
+    () => veiculos.filter((v) => Boolean(v.assets?.model3d)).length || 7,
     [veiculos]
   );
 
   return (
     <div className="ab-page">
-      {/* 1. HERO EDITORIAL ESCURO INTEGRADO AO HEADER */}
       <section className="ab-hero" data-atmosphere-section="dark">
         <div className="container">
           <div className="ab-hero-top-badge" data-reveal="up">
@@ -169,12 +168,12 @@ function About() {
             <span>
               {apiOnline
                 ? tx(
-                    'Arquitetura Full Stack Ativa · API & Estúdio WebGL Sincronizados',
-                    'Full-Stack Architecture Active · API & WebGL Studio Synchronized'
+                    'Servidor Unificado Ativo (localhost:3000) · API & WebGL Sincronizados',
+                    'Unified Server Active (localhost:3000) · API & WebGL Synchronized'
                   )
                 : tx(
-                    'Modo de Visualização Local · API na porta 3001',
-                    'Local Preview Mode · API on port 3001'
+                    'Modo Local · Servidor Unificado em http://localhost:3000',
+                    'Local Mode · Unified Server at http://localhost:3000'
                   )}
             </span>
           </div>
@@ -208,16 +207,15 @@ function About() {
             )}
           </p>
 
-          {/* Barra de métricas reais do ecossistema */}
           <div
             className="ab-metrics-strip"
             data-reveal="up"
             style={{ '--reveal-delay': '190ms' }}
           >
             <div className="ab-metric-item">
-              <strong>{veiculos.length || 8}</strong>
+              <strong>{veiculos.length || 7}</strong>
               <span>
-                {tx('Ícones Homologados', 'Curated Flagship Machines')}
+                {tx('Esportivos Homologados', 'Curated Sports Machines')}
               </span>
             </div>
 
@@ -253,7 +251,6 @@ function About() {
         </div>
       </section>
 
-      {/* 2. OS 4 PILARES DE ENGENHARIA (FUSÃO SUAVE PARA FUNDO CLARO) */}
       <section className="ab-pillars-section" data-atmosphere-section="light">
         <div className="container">
           <div className="ab-section-header" data-reveal="up">
@@ -301,7 +298,6 @@ function About() {
         </div>
       </section>
 
-      {/* 3. CURADORIA DAS 7 MARCAS & TRILHO DE PERFIL DOS 8 VEÍCULOS */}
       <section className="ab-fleet-section" data-atmosphere-section="dark">
         <div className="container">
           <div className="ab-fleet-header" data-reveal="up">
@@ -311,8 +307,8 @@ function About() {
               </span>
               <h2 className="ab-section-title is-light">
                 {tx(
-                  'Sete escolas de engenharia. Oito assinaturas mecânicas.',
-                  'Seven schools of engineering. Eight mechanical signatures.'
+                  'Sete escolas de engenharia. Sete assinaturas esportivas.',
+                  'Seven schools of engineering. Seven sports signatures.'
                 )}
               </h2>
             </div>
@@ -383,7 +379,6 @@ function About() {
         </div>
       </section>
 
-      {/* 4. RAIO-X DA STACK TECNOLÓGICA & CONVITE AO ESTÚDIO */}
       <section className="ab-stack-section" data-atmosphere-section="light">
         <div className="container">
           <div className="ab-section-header" data-reveal="up">

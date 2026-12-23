@@ -6,14 +6,12 @@ const TRADUCOES_TERMOS = {
   'Esportivo de Pista': 'Track Sports Car',
   'Gran Turismo V12 Spider': 'V12 Spider Grand Tourer',
   'Superesportivo V12': 'V12 Supercar',
-  'SUV Utilitário 4x4': '4x4 Executive SUV',
   'Cupê Esportivo': 'Sports Coupé',
   'SUV Coupé': 'Luxury SUV Coupé',
   'Roadster Esportivo': 'Performance Roadster',
   'Sportback de Alta Performance': 'High-Performance Sportback',
   'Tração Traseira (RWD)': 'Rear-Wheel Drive (RWD)',
   'Tração Integral (AWD Haldex IV)': 'All-Wheel Drive (AWD Haldex IV)',
-  'Tração 4x4 com Reduzida': '4WD with Low-Range Transfer Case',
   'Tração Integral (M xDrive)': 'All-Wheel Drive (M xDrive)',
   'Tração Integral Variável (4MATIC+)': 'Variable All-Wheel Drive (4MATIC+)',
   'Tração Integral Permanente (quattro)': 'Permanent All-Wheel Drive (quattro)',
@@ -28,7 +26,6 @@ const TRADUCOES_TERMOS = {
   'Metálico M': 'M Metallic',
   'Metálico RS': 'RS Metallic',
   'Perolizado': 'Pearl Effect',
-  'Perolizado Bicolor': 'Two-Tone Pearl',
   'Tricamada': 'Triple-Layer',
   'Especial PTS': 'Paint to Sample (PTS)',
   'Fosco Magno': 'Magno Matte',
@@ -59,13 +56,6 @@ const DOSSIE_VEICULOS_EN = {
       'The pinnacle of the Super Veloce Jota lineage: carbon-fiber monocoque, ALA 2.0 active aero vectoring and 770 hp distributed across all four wheels.',
     soundCharacter:
       'Visceral low-backpressure V12 roar exiting through dual high-mounted tailpipes inches from the cylinder heads.',
-  },
-  'toyota-sw4': {
-    tagline: 'Executive presence and body-on-frame toughness ready for any terrain.',
-    summary:
-      'The Diamond specification combines two-tone executive refinement with a 204 hp 2.8L turbodiesel powertrain, 4x4 low-range gearing and rear differential lock.',
-    soundCharacter:
-      'Deep low-end diesel torque pulse accompanied by the signature variable-geometry turbocharger whistle.',
   },
   'toyota-gr-supra': {
     tagline: 'Golden-ratio short wheelbase and pure 50:50 rear-drive balance.',
@@ -135,7 +125,7 @@ export function LanguageProvider({ children }) {
     try {
       localStorage.setItem('velocity_lang', idioma);
     } catch {
-      // Ignora caso o navegador bloqueie storage
+      // Ignora bloqueio de storage
     }
     document.documentElement.setAttribute('lang', idioma === 'en' ? 'en' : 'pt-BR');
   }, [idioma]);

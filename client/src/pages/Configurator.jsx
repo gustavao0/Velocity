@@ -57,7 +57,6 @@ function Configurator() {
   useAtmosphereObserver(`${veiculo?.slug || ''}-${frota.length}`);
   useScrollReveal(`${veiculo?.slug || ''}-${carregando}`);
 
-  // Carrega os 8 veículos e a garagem salva na API
   useEffect(() => {
     let ativo = true;
 
@@ -78,8 +77,8 @@ function Configurator() {
         if (ativo) {
           setErroApi(
             tx(
-              'Não foi possível conectar à API local na porta 3001. Verifique se o iniciar.bat / dev.mjs está ativo.',
-              'Could not connect to local API on port 3001. Please make sure iniciar.bat / dev.mjs is running.'
+              'Não foi possível conectar ao servidor unificado em http://localhost:3000. Verifique se o iniciar.bat (ou node dev.mjs) está ativo.',
+              'Could not connect to unified server at http://localhost:3000. Please make sure iniciar.bat (or node dev.mjs) is running.'
             )
           );
         }
@@ -94,7 +93,6 @@ function Configurator() {
     };
   }, []);
 
-  // Sincroniza cor e roda padrão ao trocar de veículo (sem resetar se veio de um Velocity Code)
   useEffect(() => {
     if (!veiculo) return;
     const cores = veiculo.colors || [];
@@ -108,7 +106,6 @@ function Configurator() {
     );
   }, [veiculo?.slug]);
 
-  // Suporte a link compartilhável (?code=VEL-XXXX-XXXX)
   useEffect(() => {
     const codeParam = searchParams.get('code');
     if (!codeParam || !frotaBruta.length) return;
@@ -244,7 +241,7 @@ function Configurator() {
 
   if (carregando) {
     return (
-      <section className="cfg-status-screen" data-atmosphere-section="dark">
+      <section className="cfg-status-screen" data-atmosphere-section="light">
         <div className="container">
           <p className="cfg-kicker">Velocity Studio 3D</p>
           <h1 className="cfg-status-title">
@@ -257,11 +254,11 @@ function Configurator() {
 
   if (erroApi || !veiculo) {
     return (
-      <section className="cfg-status-screen" data-atmosphere-section="dark">
+      <section className="cfg-status-screen" data-atmosphere-section="light">
         <div className="container">
           <p className="cfg-kicker">{tx('Estúdio Offline', 'Studio Offline')}</p>
           <h1 className="cfg-status-title">
-            {tx('Servidor local não detectado', 'Local API not detected')}
+            {tx('Servidor local não detectado', 'Local server not detected')}
           </h1>
           <p className="cfg-status-copy">{erroApi}</p>
         </div>
@@ -275,8 +272,8 @@ function Configurator() {
 
   return (
     <div className="cfg-page">
-      {/* 1. DOCA SUPERIOR DOS 8 VEÍCULOS DE PERFIL PURO PADRÃO PORSCHE */}
-      <section className="cfg-lineup-header" data-atmosphere-section="dark">
+      {/* 1. DOCA SUPERIOR DOS 7 VEÍCULOS EM SUPERFÍCIE CLARA DE SHOWROOM (ZERO CINZA MISTURADO) */}
+      <section className="cfg-lineup-header" data-atmosphere-section="light">
         <div className="container">
           <div className="cfg-lineup-top-row">
             <div>
@@ -300,7 +297,7 @@ function Configurator() {
                   'Load build by Velocity Code'
                 )}
               />
-              <button type="button" onClick={aoCarregarPorCodigo}>
+              <button type="submit">
                 {tx('Carregar', 'Load')}
               </button>
             </form>
@@ -356,10 +353,9 @@ function Configurator() {
         </div>
       </section>
 
-      {/* 2. WORKSPACE PRINCIPAL: PALCO 3D STICKY À ESQUERDA + PAINEL PORSCHE À DIREITA */}
+      {/* 2. WORKSPACE PRINCIPAL: PALCO 3D ESCURO STICKY À ESQUERDA + PAINEL PORSCHE À DIREITA */}
       <section className="cfg-workspace-floor" data-atmosphere-section="light">
         <div className="container cfg-workspace-grid">
-          {/* Coluna Esquerda: Palco WebGL 3D + Telemetria Oficial */}
           <div className="cfg-stage-column">
             <Suspense
               fallback={
@@ -416,7 +412,6 @@ function Configurator() {
             </div>
           </div>
 
-          {/* Coluna Direita: Seletores de Fábrica + Persistência Velocity Code */}
           <aside className="cfg-sidebar">
             <div className="cfg-panel-card">
               <div className="cfg-panel-brand-head">
@@ -433,7 +428,6 @@ function Configurator() {
               </p>
             </div>
 
-            {/* 01. Pinturas Exteriores */}
             <div className="cfg-panel-card">
               <div className="cfg-step-header">
                 <span className="cfg-step-num">01</span>
@@ -480,7 +474,6 @@ function Configurator() {
               )}
             </div>
 
-            {/* 02. Conjunto de Rodas */}
             <div className="cfg-panel-card">
               <div className="cfg-step-header">
                 <span className="cfg-step-num">02</span>
@@ -519,7 +512,6 @@ function Configurator() {
               </div>
             </div>
 
-            {/* 03. Salvar Configuração Full Stack (Velocity Code) */}
             <form className="cfg-panel-card" onSubmit={aoSalvarBuild}>
               <div className="cfg-step-header">
                 <span className="cfg-step-num">03</span>
@@ -597,7 +589,6 @@ function Configurator() {
               )}
             </form>
 
-            {/* 04. Garagem Salva no Servidor */}
             {garagemSalva.length > 0 && (
               <div className="cfg-panel-card">
                 <div className="cfg-garage-head">

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { buscarMarcas, buscarVeiculos } from '../services/api.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
@@ -34,12 +34,6 @@ const DESTAQUES_ENGENHARIA_EN = {
     description:
       'Electronically actuated flaps stall or load the left and right halves of the carbon wing independently through fast corners.',
   },
-  'toyota-sw4': {
-    tag: '4x4 Architecture',
-    title: 'High-rigidity body-on-frame chassis with rear diff lock',
-    description:
-      ' Heavy-duty ladder frame paired with 500 Nm of low-end turbodiesel torque and electronic 4WD low-range transfer case.',
-  },
   'toyota-gr-supra': {
     tag: '1.55 Golden Ratio',
     title: 'Wheelbase-to-track ratio engineered purely for agility',
@@ -50,7 +44,7 @@ const DESTAQUES_ENGENHARIA_EN = {
     tag: 'M TwinPower Turbo',
     title: '4.4-liter cross-bank twin-turbocharged V8',
     description:
-      'Twin-scroll turbochargers nested inside the V-angle eliminate turbo lag and launch the SUV Coupé to 100 km/h in 4.3 seconds.',
+      'Twin-scroll turbochargers nested inside the V-angle sharpen response and launch the SUV Coupé to 100 km/h in 4.3 seconds.',
   },
   'mercedes-amg-sl-63': {
     tag: 'One Man, One Engine',
@@ -67,34 +61,13 @@ const DESTAQUES_ENGENHARIA_EN = {
 };
 
 function JourneyCard({ carro, indice, tx, localeNum }) {
-  const videoRef = useRef(null);
-  const [emHover, setEmHover] = useState(false);
-
   const foto = carro.assets?.cardImage || carro.assets?.gallery?.[0];
-  const videoHover = carro.assets?.hoverVideo || null;
-
-  function iniciarVideo() {
-    setEmHover(true);
-    if (videoRef.current) {
-      videoRef.current.currentTime = 0;
-      videoRef.current.play().catch(() => {});
-    }
-  }
-
-  function pausarVideo() {
-    setEmHover(false);
-    if (videoRef.current) {
-      videoRef.current.pause();
-    }
-  }
 
   return (
     <article
-      className={`ph-journey-card ${emHover ? 'is-playing' : ''}`}
+      className="ph-journey-card"
       data-reveal="up"
       style={{ '--reveal-delay': `${(indice % 2) * 85}ms` }}
-      onMouseEnter={iniciarVideo}
-      onMouseLeave={pausarVideo}
     >
       {foto && (
         <img
@@ -102,18 +75,6 @@ function JourneyCard({ carro, indice, tx, localeNum }) {
           alt={`${carro.brandName} ${carro.name}`}
           className="ph-journey-img"
           loading="lazy"
-        />
-      )}
-
-      {videoHover && (
-        <video
-          ref={videoRef}
-          src={videoHover}
-          className="ph-journey-video"
-          muted
-          loop
-          playsInline
-          preload="metadata"
         />
       )}
 
@@ -202,7 +163,7 @@ function Home() {
     [veiculosBrutos, traduzirVeiculo]
   );
 
-  // Rotação automática dos 8 carros no banner inferior (Velocity Studio 3D)
+  // Rotação automática dos 7 carros no banner inferior (Velocity Studio 3D)
   useEffect(() => {
     if (veiculos.length <= 1 || !reproduzindoShowcase) return undefined;
 
@@ -213,7 +174,7 @@ function Home() {
     return () => clearInterval(timer);
   }, [veiculos.length, reproduzindoShowcase]);
 
-  // Hero do topo exclusivo: Ferrari 812 GTS
+  // Hero do topo exclusivo com fotografia real da Ferrari 812 GTS
   const ferrariHero = useMemo(
     () =>
       veiculos.find((item) => item.slug === 'ferrari-812-gts') ||
@@ -240,33 +201,24 @@ function Home() {
 
   const carroShowcase = veiculos[indiceShowcase] || veiculos[0] || null;
   const fotoHeroFerrari =
-    ferrariHero?.assets?.cardImage || ferrariHero?.assets?.gallery?.[0] || null;
-  const videoHeroFerrari = ferrariHero?.assets?.heroVideo || null;
+    ferrariHero?.assets?.heroImage ||
+    ferrariHero?.assets?.cardImage ||
+    ferrariHero?.assets?.gallery?.[0] ||
+    null;
 
   return (
     <div className="ph-home">
-      {/* 1. HERO DO TOPO EXCLUSIVO — FERRARI 812 GTS EM PALCO CINEMATOGRÁFICO */}
+      {/* 1. HERO DO TOPO EXCLUSIVO — FOTOGRAFIA REAL DA FERRARI 812 GTS */}
       <section className="ph-hero" data-atmosphere-section="dark">
         <div className="ph-hero-media-layer" aria-hidden="true">
           <div className="ph-hero-ambient-glow" />
 
-          {videoHeroFerrari ? (
-            <video
-              src={videoHeroFerrari}
-              className="ph-hero-video-bg"
-              autoPlay
-              muted
-              loop
-              playsInline
+          {fotoHeroFerrari && (
+            <img
+              src={fotoHeroFerrari}
+              alt=""
+              className="ph-hero-single-bg"
             />
-          ) : (
-            fotoHeroFerrari && (
-              <img
-                src={fotoHeroFerrari}
-                alt=""
-                className="ph-hero-single-bg"
-              />
-            )
           )}
 
           <div className="ph-hero-scrim" />
@@ -323,7 +275,9 @@ function Home() {
           {ferrariHero?.telemetry && (
             <div className="ph-hero-telemetry-strip">
               <div className="ph-hero-stat">
-                <strong>{ferrariHero.telemetry.powerCv} {tx('cv', 'hp')}</strong>
+                <strong>
+                  {ferrariHero.telemetry.powerCv} {tx('cv', 'hp')}
+                </strong>
                 <span>{tx('Potência V12', 'V12 Output')}</span>
               </div>
               <div className="ph-hero-stat">
@@ -350,7 +304,7 @@ function Home() {
         </div>
       </section>
 
-      {/* 2. TRIO DE ÍCONES DE ENTRADA (911 GT3 RS · 812 GTS · AVENTADOR SVJ) */}
+      {/* 2. TRIO DE ÍCONES DE ENTRADA COM FOTOGRAFIAS REAIS */}
       {trioEditorial.length > 0 && (
         <section
           className="ph-editorial-trio-section"
@@ -397,7 +351,7 @@ function Home() {
         </section>
       )}
 
-      {/* 3. "SUA JORNADA COMEÇA AGORA." — LOGOS DAS 7 MARCAS + VÍDEO NO HOVER */}
+      {/* 3. "SUA JORNADA COMEÇA AGORA." — LOGOS DAS 7 MARCAS + FOTOS REAIS */}
       <section className="ph-journey-section" data-atmosphere-section="light">
         <div className="container">
           <div className="ph-journey-header" data-reveal="up">
@@ -420,8 +374,8 @@ function Home() {
               >
                 <span>
                   {tx(
-                    `Todos os modelos (${veiculos.length || 8})`,
-                    `All models (${veiculos.length || 8})`
+                    `Todos os modelos (${veiculos.length || 7})`,
+                    `All models (${veiculos.length || 7})`
                   )}
                 </span>
               </button>
@@ -460,7 +414,7 @@ function Home() {
         </div>
       </section>
 
-      {/* 4. CARROSSEL ARRASTÁVEL DE ENGENHARIA (ÂNGULOS FRONTAIS MODERNOS + BILÍNGUE) */}
+      {/* 4. CARROSSEL ARRASTÁVEL DE ENGENHARIA COM FOTOGRAFIAS REAIS */}
       <section className="ph-discover-section" data-atmosphere-section="dark">
         <div className="container">
           <div className="ph-discover-header" data-reveal="up">
@@ -494,11 +448,10 @@ function Home() {
                   ? traducaoEn.description
                   : baseDestaque.description;
 
-              // Prioriza o ângulo baixo frontal de engenharia (gallery-2.jpg)
-              const fotoFrontalEng =
+              const fotoRealEngenharia =
+                carro.assets?.gallery?.[0] ||
                 carro.assets?.gallery?.[1] ||
-                carro.assets?.cardImage ||
-                carro.assets?.frontImage;
+                carro.assets?.cardImage;
 
               return (
                 <Link
@@ -507,9 +460,9 @@ function Home() {
                   className="ph-discover-card"
                 >
                   <div className="ph-discover-media">
-                    {fotoFrontalEng && (
+                    {fotoRealEngenharia && (
                       <img
-                        src={fotoFrontalEng}
+                        src={fotoRealEngenharia}
                         alt={`${carro.brandName} ${carro.name}`}
                         loading="lazy"
                       />
@@ -533,7 +486,7 @@ function Home() {
         </div>
       </section>
 
-      {/* 5. BANNER INFERIOR: VELOCITY STUDIO 3D + SHOWCASE ROTATIVO DOS 8 CARROS DE PERFIL */}
+      {/* 5. BANNER INFERIOR: VELOCITY STUDIO 3D + SHOWCASE ROTATIVO DOS 7 CARROS DE PERFIL */}
       <section
         className="ph-studio-split-section"
         data-atmosphere-section="light"
@@ -558,8 +511,8 @@ function Home() {
                 </h2>
                 <p className="ph-studio-split-text">
                   {tx(
-                    'Alterne entre os oito veículos da coleção, compare acabamentos de rodas e gire as malhas 3D em tempo real.',
-                    'Switch across all eight vehicles in the lineup, compare wheel finishes and rotate real-time 3D meshes.'
+                    'Alterne entre os sete veículos esportivos da coleção, compare acabamentos de rodas e gire as malhas 3D em tempo real.',
+                    'Switch across all seven sports vehicles in the lineup, compare wheel finishes and rotate real-time 3D meshes.'
                   )}
                 </p>
 
@@ -608,7 +561,6 @@ function Home() {
                 </div>
               </div>
 
-              {/* Palco de Perfil Puro com botão Play/Pause (❚❚ / ▶) */}
               <div className="ph-showcase-stage">
                 <div className="ph-showcase-glow" aria-hidden="true" />
 
@@ -664,7 +616,6 @@ function Home() {
               </div>
             </div>
 
-            {/* Doca inferior com os 8 veículos na vitrine do Velocity Studio 3D */}
             {veiculos.length > 0 && (
               <div className="ph-showcase-dock">
                 <div

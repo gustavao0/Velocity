@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import BrandLogo from './BrandLogo.jsx';
@@ -15,12 +15,13 @@ function VehicleCard({ veiculo, indice = 0 }) {
     cores[0]?.id || null
   );
   const [imagemFalhou, setImagemFalhou] = useState(false);
-  const [emHover, setEmHover] = useState(false);
-  const videoRef = useRef(null);
+
+  const candidatoFoto =
+    dados.assets?.cardImage || dados.assets?.gallery?.[0] || null;
 
   useEffect(() => {
     setImagemFalhou(false);
-  }, [dados.assets?.cardImage]);
+  }, [candidatoFoto]);
 
   useEffect(() => {
     if (!cores.some((c) => c.id === corSelecionadaId)) {
@@ -31,33 +32,14 @@ function VehicleCard({ veiculo, indice = 0 }) {
   const corSelecionada =
     cores.find((c) => c.id === corSelecionadaId) || cores[0] || null;
 
-  const fotoPrincipal = !imagemFalhou ? dados.assets?.cardImage : null;
-  const videoHover = dados.assets?.hoverVideo || null;
-
-  function iniciarHover() {
-    setEmHover(true);
-    if (videoRef.current) {
-      videoRef.current.currentTime = 0;
-      videoRef.current.play().catch(() => {});
-    }
-  }
-
-  function encerrarHover() {
-    setEmHover(false);
-    if (videoRef.current) {
-      videoRef.current.pause();
-    }
-  }
+  const fotoPrincipal = !imagemFalhou ? candidatoFoto : null;
 
   return (
     <article
-      className={`p-model-card ${emHover ? 'is-hovered' : ''}`}
+      className="p-model-card"
       data-reveal="up"
       style={{ '--reveal-delay': `${(indice % 2) * 85}ms` }}
-      onMouseEnter={iniciarHover}
-      onMouseLeave={encerrarHover}
     >
-      {/* Palco fotográfico limpo de estúdio escuro + vídeo silencioso no hover */}
       <Link
         to={`/vehicle/${dados.slug}`}
         className="p-model-media"
@@ -80,25 +62,12 @@ function VehicleCard({ veiculo, indice = 0 }) {
           </div>
         )}
 
-        {videoHover && (
-          <video
-            ref={videoRef}
-            src={videoHover}
-            className="p-model-video"
-            muted
-            loop
-            playsInline
-            preload="metadata"
-          />
-        )}
-
         <div className="p-model-top-tags">
           <span className="p-model-chip">{dados.generation}</span>
           <span className="p-model-chip">{dados.category}</span>
         </div>
       </Link>
 
-      {/* Corpo branco arquitetônico padrão Porsche Showroom */}
       <div className="p-model-body">
         <div className="p-model-heading-row">
           <div>
