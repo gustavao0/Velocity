@@ -1,23 +1,14 @@
 const QTD_BARRAS_ESPECTRO = 28;
 
-/**
- * Analisa as amostras PCM da gravação real do motor para pular qualquer
- * silêncio inicial (0.5s – 3s) e encontrar a janela de maior energia acústica.
- */
-function detectarJanelaAtivaMotor(audioBuffer) {
+function detectarJanelaCompletaMotor(audioBuffer) {
   const duracao = audioBuffer.duration || 0;
-  if (duracao <= 1.6) {
-    return { inicio: 0, fim: duracao };
-  }
+  if (duracao <= 2.0) return { inicio: 0, fim: duracao };
 
   const dados = audioBuffer.getChannelData(0);
   const taxa = audioBuffer.sampleRate;
-  const tamBloco = Math.max(256, Math.floor(taxa * 0.04));
+  const tamBloco = Math.max(256, Math.floor(taxa * 0.05));
   const totalBlocos = Math.floor(dados.length / tamBloco);
-
-  if (totalBlocos < 6) {
-    return { inicio: 0, fim: duracao };
-  }
+  if (totalBlocos < 8) return { inicio: 0, fim: duracao };
 
   const rmsBlocos = new Float32Array(totalBlocos);
   let picoRms = 0;
@@ -34,16 +25,12 @@ function detectarJanelaAtivaMotor(audioBuffer) {
     if (rms > picoRms) picoRms = rms;
   }
 
-  if (picoRms < 0.002) {
-    return { inicio: 0, fim: duracao };
-  }
+  if (picoRms < 0.002) return { inicio: 0, fim: duracao };
 
-  const limiarEntrada = picoRms * 0.2;
-  const limiarSaida = picoRms * 0.14;
-
+  const limiar = picoRms * 0.06;
   let blocoInicio = 0;
   for (let b = 0; b < totalBlocos; b += 1) {
-    if (rmsBlocos[b] >= limiarEntrada) {
+    if (rmsBlocos[b] >= limiar) {
       blocoInicio = Math.max(0, b - 1);
       break;
     }
@@ -51,32 +38,23 @@ function detectarJanelaAtivaMotor(audioBuffer) {
 
   let blocoFim = totalBlocos - 1;
   for (let b = totalBlocos - 1; b > blocoInicio; b -= 1) {
-    if (rmsBlocos[b] >= limiarSaida) {
+    if (rmsBlocos[b] >= limiar) {
       blocoFim = Math.min(totalBlocos - 1, b + 1);
       break;
     }
   }
 
-  let inicioSeg = (blocoInicio * tamBloco) / taxa;
-  let fimSeg = Math.min(duracao, ((blocoFim + 1) * tamBloco) / taxa);
-
-  if (fimSeg - inicioSeg < 1.4) {
-    inicioSeg = 0;
-    fimSeg = duracao;
-  }
+  const inicioSeg = (blocoInicio * tamBloco) / taxa;
+  const fimSeg = Math.min(duracao, ((blocoFim + 1) * tamBloco) / taxa);
+  if (fimSeg - inicioSeg < 2.2) return { inicio: 0, fim: duracao };
 
   return { inicio: inicioSeg, fim: fimSeg };
 }
 
-/**
- * Motor Acústico Real Velocity (Zero sintetizador artificial).
- * Decodifica antecipadamente a gravação real do veículo para disparo instantâneo,
- * corta silêncios iniciais e entrega espectro real de 28 frequências + energia física.
- */
 export function criarSintetizadorMotor(veiculo) {
   const redline =
-    veiculo?.soundProfile?.redlineRpm || veiculo?.telemetry?.maxRpm || 7000;
-  const idleRpm = redline > 8000 ? 1050 : redline < 5000 ? 780 : 900;
+    veiculo?.soundProfile?.redlineRpm || veiculo?.telemetry?.maxRpm || 7500;
+  const idleRpm = redline > 8000 ? 1050 : 900;
 
   let urlAudio = veiculo?.assets?.engineAudio || null;
   let urlBlobTemporario = null;
@@ -89,8 +67,6 @@ export function criarSintetizadorMotor(veiculo) {
   let janelaLoop = { inicio: 0, fim: 0 };
   let promessaDecodificacao = null;
   let bufferFreq = null;
-
-  // Fallback HTML5 Audio caso algum codec externo não decodifique via Web Audio
   let audioFallbackEl = null;
 
   let segurando = false;
@@ -112,7 +88,7 @@ export function criarSintetizadorMotor(veiculo) {
     audioCtx = new Ctx();
     analyser = audioCtx.createAnalyser();
     analyser.fftSize = 128;
-    analyser.smoothingTimeConstant = 0.76;
+    analyser.smoothingTimeConstant = 0.78;
     bufferFreq = new Uint8Array(analyser.frequencyBinCount);
 
     gainNode = audioCtx.createGain();
@@ -139,12 +115,11 @@ export function criarSintetizadorMotor(veiculo) {
               });
 
         if (destruido) return null;
-        const copiaBytes = bytes.slice(0);
-        const decoded = await ctx.decodeAudioData(copiaBytes);
+        const decoded = await ctx.decodeAudioData(bytes.slice(0));
         if (destruido) return null;
 
         bufferDecodificado = decoded;
-        janelaLoop = detectarJanelaAtivaMotor(decoded);
+        janelaLoop = detectarJanelaCompletaMotor(decoded);
         return decoded;
       } catch {
         bufferDecodificado = null;
@@ -155,9 +130,7 @@ export function criarSintetizadorMotor(veiculo) {
     return promessaDecodificacao;
   }
 
-  if (urlAudio) {
-    preCarregarBuffer(urlAudio);
-  }
+  if (urlAudio) preCarregarBuffer(urlAudio);
 
   function pararSourceAtual(imediato = false) {
     if (!sourceNode) return;
@@ -172,19 +145,15 @@ export function criarSintetizadorMotor(veiculo) {
         const agora = audioCtx.currentTime;
         gainNode.gain.cancelScheduledValues(agora);
         gainNode.gain.setValueAtTime(Math.max(0.0001, gainNode.gain.value), agora);
-        gainNode.gain.exponentialRampToValueAtTime(0.0001, agora + 0.24);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, agora + 0.28);
         setTimeout(() => {
           try {
             noAntigo.stop();
             noAntigo.disconnect();
-          } catch {
-            // Já encerrado
-          }
-        }, 260);
+          } catch {}
+        }, 300);
       }
-    } catch {
-      // Ignora caso já tenha parado
-    }
+    } catch {}
   }
 
   function dispararSourceDecodificado() {
@@ -196,13 +165,13 @@ export function criarSintetizadorMotor(veiculo) {
     src.loop = true;
     src.loopStart = janelaLoop.inicio;
     src.loopEnd = janelaLoop.fim || bufferDecodificado.duration;
-    src.playbackRate.value = 0.96;
+    src.playbackRate.value = 1.0;
     src.connect(gainNode);
 
     const agora = audioCtx.currentTime;
     gainNode.gain.cancelScheduledValues(agora);
     gainNode.gain.setValueAtTime(0.001, agora);
-    gainNode.gain.linearRampToValueAtTime(0.96, agora + 0.065);
+    gainNode.gain.linearRampToValueAtTime(0.95, agora + 0.08);
 
     src.start(0, janelaLoop.inicio);
     sourceNode = src;
@@ -228,7 +197,7 @@ export function criarSintetizadorMotor(veiculo) {
       barras[i] = Math.min(98, Math.max(14, Math.round(14 + (val / 255) * 84)));
     }
 
-    const energia = Math.min(1, soma / (QTD_BARRAS_ESPECTRO * 155));
+    const energia = Math.min(1, soma / (QTD_BARRAS_ESPECTRO * 150));
     return { barras, energia };
   }
 
@@ -240,36 +209,30 @@ export function criarSintetizadorMotor(veiculo) {
 
       const { barras, energia } = lerEspectroReal();
       const energiaEfetiva =
-        segurando && audioFallbackEl && !bufferDecodificado ? 0.62 : energia;
+        segurando && audioFallbackEl && !bufferDecodificado ? 0.65 : energia;
 
       if (segurando && urlAudio) {
         if (audioFallbackEl && !bufferDecodificado) {
-          volumeFallback = Math.min(1, volumeFallback + 0.1);
+          volumeFallback = Math.min(1, volumeFallback + 0.09);
           audioFallbackEl.volume = volumeFallback;
         }
 
         const alvoRpm =
           idleRpm +
           (redline - idleRpm) *
-            Math.max(0.76, Math.min(0.995, 0.52 + energiaEfetiva * 0.55));
-        rpmAtual += (alvoRpm - rpmAtual) * 0.075 + 32;
+            Math.max(0.74, Math.min(0.995, 0.48 + energiaEfetiva * 0.58));
+        rpmAtual += (alvoRpm - rpmAtual) * 0.07 + 28;
         rpmAtual = Math.min(redline, rpmAtual);
-
-        // Variação sutil de ±4% acompanhando a subida de giro sem alterar o timbre real
-        if (sourceNode && audioCtx) {
-          const progressoGiro = (rpmAtual - idleRpm) / Math.max(1, redline - idleRpm);
-          sourceNode.playbackRate.value = 0.96 + progressoGiro * 0.08;
-        }
       } else {
         if (audioFallbackEl) {
-          volumeFallback = Math.max(0, volumeFallback - 0.09);
+          volumeFallback = Math.max(0, volumeFallback - 0.08);
           audioFallbackEl.volume = volumeFallback;
           if (volumeFallback <= 0.01 && !audioFallbackEl.paused) {
             audioFallbackEl.pause();
           }
         }
 
-        const queda = (rpmAtual - idleRpm) * 0.1 + 26;
+        const queda = (rpmAtual - idleRpm) * 0.095 + 24;
         rpmAtual = Math.max(idleRpm, rpmAtual - queda);
       }
 
@@ -279,7 +242,7 @@ export function criarSintetizadorMotor(veiculo) {
           Math.round(rpmAtual),
           ativoAgora,
           barras,
-          ativoAgora ? Math.max(0.28, energiaEfetiva) : 0
+          ativoAgora ? Math.max(0.26, energiaEfetiva) : 0
         );
       }
 
@@ -302,7 +265,6 @@ export function criarSintetizadorMotor(veiculo) {
     temAudioReal() {
       return Boolean(urlAudio);
     },
-
     substituirArquivoLocal(arquivo) {
       if (!arquivo) return false;
       pararSourceAtual(true);
@@ -310,16 +272,13 @@ export function criarSintetizadorMotor(veiculo) {
         audioFallbackEl.pause();
         audioFallbackEl = null;
       }
-      if (urlBlobTemporario) {
-        URL.revokeObjectURL(urlBlobTemporario);
-      }
+      if (urlBlobTemporario) URL.revokeObjectURL(urlBlobTemporario);
       urlBlobTemporario = URL.createObjectURL(arquivo);
       urlAudio = urlBlobTemporario;
       bufferDecodificado = null;
       preCarregarBuffer(arquivo);
       return true;
     },
-
     iniciar(aoAtualizarRpm) {
       if (!urlAudio) {
         if (aoAtualizarRpm) aoAtualizarRpm(idleRpm, false, barrasRepouso, 0);
@@ -328,9 +287,7 @@ export function criarSintetizadorMotor(veiculo) {
 
       segurando = true;
       const ctx = garantirContextoAudio();
-      if (ctx && ctx.state === 'suspended') {
-        ctx.resume().catch(() => {});
-      }
+      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
 
       if (bufferDecodificado) {
         dispararSourceDecodificado();
@@ -355,20 +312,11 @@ export function criarSintetizadorMotor(veiculo) {
       iniciarLoop(aoAtualizarRpm);
       return true;
     },
-
     parar(aoAtualizarRpm) {
       segurando = false;
-      if (sourceNode && audioCtx) {
-        try {
-          sourceNode.playbackRate.setTargetAtTime(0.91, audioCtx.currentTime, 0.08);
-        } catch {
-          // Ignora
-        }
-      }
       pararSourceAtual(false);
       iniciarLoop(aoAtualizarRpm);
     },
-
     destruir() {
       destruido = true;
       segurando = false;

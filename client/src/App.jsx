@@ -9,7 +9,6 @@ import Configurator from './pages/Configurator.jsx';
 import About from './pages/About.jsx';
 import { LanguageProvider } from './context/LanguageContext.jsx';
 import { useGlobalDragScroll, useSmoothScroll } from './hooks/useMotionEngine.js';
-import { repararRecortesDeCostas } from './utils/studioMediaBaker.js';
 import './App.css';
 import './pages/Pages.css';
 
@@ -37,7 +36,7 @@ function App() {
     }
 
     let cancelado = false;
-    repararRecortesDeCostas(['ferrari-812-gts', 'lamborghini-aventador-svj'])
+    import('./utils/studioMediaBaker.js').then((m) => m.repararRecortesDeCostas(['ferrari-812-gts', 'lamborghini-aventador-svj']))
       .then((qtd) => {
         if (!cancelado && qtd > 0) {
           try {
