@@ -266,8 +266,9 @@ function Configurator() {
     );
   }
 
+  const basePublica = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
   const linkCompartilhavel = buildRecente
-    ? `${window.location.origin}/configurator/${buildRecente.vehicleSlug}?code=${buildRecente.code}`
+    ? `${window.location.origin}${basePublica}/configurator/${buildRecente.vehicleSlug}?code=${buildRecente.code}`
     : '';
 
   return (

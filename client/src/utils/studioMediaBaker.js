@@ -56,7 +56,7 @@ function canvasParaBlob(canvas, tipo, qualidade = 0.92) {
 function carregarGltfAsync(url) {
   return new Promise((resolve, reject) => {
     const draco = new DRACOLoader();
-    draco.setDecoderPath('/draco/');
+    draco.setDecoderPath(`${import.meta.env.BASE_URL}draco/`);
     const loader = new GLTFLoader();
     loader.setDRACOLoader(draco);
 

@@ -19,7 +19,7 @@ let dracoCompartilhado = null;
 function obterDracoLoader() {
   if (!dracoCompartilhado) {
     dracoCompartilhado = new DRACOLoader();
-    dracoCompartilhado.setDecoderPath('/draco/');
+    dracoCompartilhado.setDecoderPath(`${import.meta.env.BASE_URL}draco/`);
     dracoCompartilhado.preload();
   }
   return dracoCompartilhado;

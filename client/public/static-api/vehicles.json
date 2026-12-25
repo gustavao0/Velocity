@@ -1,0 +1,1065 @@
+[
+  {
+    "slug": "porsche-911-gt3",
+    "pilotOrder": 1,
+    "name": "911 GT3 RS",
+    "generation": "992",
+    "heroBadge": "GT3 RS",
+    "tagline": "Aerodinâmica ativa com DRS de pista homologada para as ruas.",
+    "brandSlug": "porsche",
+    "brandName": "Porsche",
+    "category": "Esportivo de Pista",
+    "engine": "4.0L Boxer 6 Aspirado",
+    "drivetrain": "Tração Traseira (RWD)",
+    "transmission": "PDK de 7 marchas / Manual GT de 6 marchas",
+    "summary": "Com motor Boxer 4.0 aspirado de 525 cv a 9.000 rpm, sistema DRS na asa Swan-Neck e 860 kg de downforce, o 911 GT3 RS (992) entrega engenharia direta das pistas.",
+    "mediaStatus": "piloto-fase-3",
+    "specsStatus": "Telemetria Oficial Verificada",
+    "telemetry": {
+      "zeroToHundred": 3.2,
+      "powerCv": 525,
+      "topSpeedKmh": 296,
+      "maxRpm": 9000,
+      "torqueNm": 465
+    },
+    "soundProfile": {
+      "architecture": "6 cilindros Boxer naturalmente aspirado",
+      "redlineRpm": 9000,
+      "character": "Timbre metálico progressivo com seis corpos de borboleta individuais derivados do 911 GT3 Cup."
+    },
+    "colors": [
+      {
+        "id": "shark-blue",
+        "name": "Shark Blue",
+        "hex": "#0066B1",
+        "finish": "Sólido Esportivo"
+      },
+      {
+        "id": "guards-red",
+        "name": "Guards Red",
+        "hex": "#C91414",
+        "finish": "Sólido Clássico"
+      },
+      {
+        "id": "gt-silver",
+        "name": "GT Silver Metallic",
+        "hex": "#A5AAB0",
+        "finish": "Metálico"
+      },
+      {
+        "id": "python-green",
+        "name": "Python Green",
+        "hex": "#2D8A4E",
+        "finish": "Especial PTS"
+      },
+      {
+        "id": "jet-black",
+        "name": "Jet Black Metallic",
+        "hex": "#15171A",
+        "finish": "Metálico"
+      }
+    ],
+    "wheels": [
+      {
+        "id": "gt3-forged-silver",
+        "name": "Forjada GT3 Cubo Central Prata",
+        "size": "20\"/21\"",
+        "hex": "#C8CDD2"
+      },
+      {
+        "id": "gt3-neodyme",
+        "name": "Forjada GT3 Acetinada Neodyme",
+        "size": "20\"/21\"",
+        "hex": "#B6985A"
+      },
+      {
+        "id": "gt3-satin-black",
+        "name": "Forjada GT3 Preto Acetinado com Friso Shark Blue",
+        "size": "20\"/21\"",
+        "hex": "#1F2226"
+      }
+    ],
+    "highlights": [
+      {
+        "tag": "Aerodinâmica Motorsport",
+        "title": "Asa traseira Swan-Neck",
+        "description": "Os suportes superiores deixam a face inferior da asa limpa para o fluxo laminar, ampliando o downforce sem penalizar o arrasto em reta.",
+        "tagEn": "Active Aerodynamics",
+        "titleEn": "Swan-Neck rear wing with Formula 1-derived DRS",
+        "descriptionEn": "Top-mounted pylons keep the underside airflow clean, generating up to 860 kg of total downforce at track speed while reducing drag on straights."
+      },
+      {
+        "tag": "Cinemática de Pista",
+        "title": "Duplo A herdado do 911 RSR",
+        "description": "Pela primeira vez em um 911 homologado para rua, o eixo dianteiro adota braços duplos sobrepostos para manter cambagem constante no limite.",
+        "tagEn": "Motorsport Flat-Six",
+        "titleEn": "4.0-liter naturally aspirated boxer screaming to 9,000 rpm",
+        "descriptionEn": "Equipped with six individual throttle bodies and a rigid valvetrain derived directly from the 911 GT3 Cup race car."
+      },
+      {
+        "tag": "Alma Mecânica",
+        "title": "9.000 rpm sem turbocompressor",
+        "description": "Resposta instantânea ao acelerador com comando de válvulas rígido e lubrificação por cárter seco com sete estágios de sucção.",
+        "tagEn": "Front Double Wishbone",
+        "titleEn": "Cup-derived double-wishbone front axle geometry",
+        "descriptionEn": "Aero-profiled control arms increase front downforce and maintain constant camber stiffness under extreme lateral cornering loads."
+      }
+    ],
+    "technicalTabs": [
+      {
+        "id": "exterior",
+        "label": "Exterior",
+        "title": "Capô em CFRP e difusor funcional de alta pressão",
+        "description": "Capô dianteiro em plástico reforçado com fibra de carbono com duplas saídas de ar integradas trabalha em conjunto com o difusor traseiro para gerar até 150% mais carga aerodinâmica na posição Performance.",
+        "metricLabel": "Downforce extra (modo pista)",
+        "metricValue": "+150%",
+        "titleEn": "CFRP bodywork sculpted exclusively in the wind tunnel.",
+        "descriptionEn": "Doors, front fenders, roof and ventilated central radiator hood are crafted in carbon-fiber reinforced plastic (CFRP) for maximum downforce and minimal mass.",
+        "metricLabelEn": "Maximum aerodynamic downforce"
+      },
+      {
+        "id": "chassis",
+        "label": "Chassi & Dinâmica",
+        "title": "Eixo traseiro direcional e freios de 408 mm",
+        "description": "Rodas com travamento central reduzem a massa não suspensa, enquanto o esterçamento traseiro ativo encurta virtualmente o entre-eixos em curvas fechadas e estabiliza mudanças de faixa acima de 80 km/h.",
+        "metricLabel": "Volta Nürburgring Nordschleife",
+        "metricValue": "6:59.927",
+        "titleEn": "Steering-wheel adjustable compression, rebound and differential.",
+        "descriptionEn": "Four rotary dials on the steering wheel allow real-time track tuning of PASM dampers, PTV+ rear differential lock and DRS activation.",
+        "metricLabelEn": "Unladen DIN curb weight"
+      },
+      {
+        "id": "interior",
+        "label": "Cockpit",
+        "title": "Track Screen e bancos concha inteiriços em carbono",
+        "description": "Ao toque de um botão no volante, o painel digital recolhe distrações e exibe exclusivamente pressão de pneus, temperatura de óleo/água e shift-light luminoso até o corte em 9.000 rpm.",
+        "metricLabel": "Peso em ordem de marcha (PDK)",
+        "metricValue": "1.435 kg",
+        "titleEn": "Race-focused ergonomics with Track Screen telemetry mode.",
+        "descriptionEn": "At the press of a button, the side displays collapse to show only tire pressures, oil/water temperatures and sequential shift lights up to 9,000 rpm.",
+        "metricLabelEn": "Naturally aspirated redline"
+      }
+    ],
+    "assets": {
+      "basePath": "media/porsche-911-gt3",
+      "heroImage": null,
+      "cardImage": "media/porsche-911-gt3/card.jpg?v=1798045199357",
+      "profileImage": "media/porsche-911-gt3/profile.png?v=1796815394909",
+      "frontImage": "media/porsche-911-gt3/front.png?v=1796815395061",
+      "rearImage": null,
+      "engineAudio": "media/porsche-911-gt3/engine.ogg?v=1798047594920",
+      "model3d": "media/porsche-911-gt3/model.glb?v=1796659711654",
+      "gallery": [
+        "media/porsche-911-gt3/gallery-1.jpg?v=1798045200268",
+        "media/porsche-911-gt3/gallery-2.jpg?v=1798045201353",
+        "media/porsche-911-gt3/gallery-3.jpg?v=1798045202013"
+      ]
+    }
+  },
+  {
+    "slug": "ferrari-812-gts",
+    "pilotOrder": 2,
+    "name": "812 GTS",
+    "generation": "Série 812",
+    "heroBadge": "812 GTS",
+    "tagline": "A sinfonia do V12 aspirado sob o céu aberto de Maranello.",
+    "brandSlug": "ferrari",
+    "brandName": "Ferrari",
+    "category": "Gran Turismo V12 Spider",
+    "engine": "6.5L V12 Aspirado (F140 GA)",
+    "drivetrain": "Tração Traseira (RWD)",
+    "transmission": "F1 Dupla Embreagem de 7 marchas",
+    "summary": "Retorno histórico da Ferrari aos conversíveis de produção em série com motor V12 dianteiro-central após cinquenta anos, entregando 800 cv a céu aberto.",
+    "mediaStatus": "pronto-para-midia",
+    "specsStatus": "Telemetria Oficial Verificada",
+    "telemetry": {
+      "zeroToHundred": 3,
+      "powerCv": 800,
+      "topSpeedKmh": 340,
+      "maxRpm": 8900,
+      "torqueNm": 718
+    },
+    "soundProfile": {
+      "architecture": "V12 a 65° naturalmente aspirado",
+      "redlineRpm": 8900,
+      "character": "Harmônicos agudos inconfundíveis de doze cilindros com coletores de mesmo comprimento (6-em-1) projetados para audição com capota recolhida."
+    },
+    "colors": [
+      {
+        "id": "rosso-corsa",
+        "name": "Rosso Corsa",
+        "hex": "#D40000",
+        "finish": "Sólido Histórico"
+      },
+      {
+        "id": "grigio-gts",
+        "name": "Grigio GTS",
+        "hex": "#575C62",
+        "finish": "Metálico Especial"
+      },
+      {
+        "id": "giallo-modena",
+        "name": "Giallo Modena",
+        "hex": "#F2C100",
+        "finish": "Sólido Clássico"
+      },
+      {
+        "id": "blu-tour-de-france",
+        "name": "Blu Tour de France",
+        "hex": "#123873",
+        "finish": "Metálico"
+      },
+      {
+        "id": "nero-daytona",
+        "name": "Nero Daytona",
+        "hex": "#131417",
+        "finish": "Metálico"
+      }
+    ],
+    "wheels": [
+      {
+        "id": "ferrari-forged-diamond",
+        "name": "Forjada Racing Diamantada",
+        "size": "20\"",
+        "hex": "#CFD4D9"
+      },
+      {
+        "id": "ferrari-matte-grigio",
+        "name": "Forjada Grigio Corsa Fosco",
+        "size": "20\"",
+        "hex": "#4E5358"
+      }
+    ],
+    "highlights": [
+      {
+        "tag": "Engenharia Spider",
+        "title": "Capota rígida retrátil em 14 segundos",
+        "description": "O teto RHT recolhe sob duas carenagens esculpidas até 45 km/h sem invadir a cabine, mantendo vidro traseiro elétrico como defletor acústico.",
+        "tagEn": "65° V12 Engine",
+        "titleEn": "800 hp naturally aspirated 6.5-liter masterpiece",
+        "descriptionEn": "350-bar direct injection and Formula 1-inspired variable-geometry intake tracts unleash linear power all the way to 8,900 rpm."
+      },
+      {
+        "tag": "Coração de Maranello",
+        "title": "Injeção direta a 350 bar",
+        "description": "Dutos de admissão de geometria variável inspirados na Fórmula 1 entregam 80% do torque já a 3.500 rpm e potência máxima a 8.500 rpm.",
+        "tagEn": "Retractable Hardtop",
+        "titleEn": "Open-sky transformation in 14 seconds up to 45 km/h",
+        "descriptionEn": "Two sculptural rear buttresses house the folding hardtop mechanism without sacrificing trunk volume or aerodynamic efficiency."
+      },
+      {
+        "tag": "Agilidade Eletrônica",
+        "title": "Passo Corto Virtuale 2.0",
+        "description": "Direção elétrica combinada ao esterçamento traseiro e ao Side Slip Control 5.0 dá ao grande V12 reflexos de esportivo compacto.",
+        "tagEn": "Virtual Short Wheelbase",
+        "titleEn": "Passo Corto Virtuale 2.0 four-wheel steering",
+        "descriptionEn": "Rear-wheel steering integrated with Side Slip Control 5.0 delivers mid-engine agility in a front-V12 grand tourer."
+      }
+    ],
+    "technicalTabs": [
+      {
+        "id": "exterior",
+        "label": "Exterior",
+        "title": "Arcos traseiros aerodinâmicos e flaps ativos no difusor",
+        "description": "A traseira redesenhada compensa a remoção do duto by-pass do cupê através de perfis triplano integrados ao difusor traseiro.",
+        "metricLabel": "Abertura do teto em movimento",
+        "metricValue": "14 s (até 45 km/h)",
+        "titleEn": "Rear buttresses and tri-plane diffuser sculpted by airflow.",
+        "descriptionEn": "Redesigned rear tonneau arches channel air over the cabin without turbulence while underbody flaps compensate downforce with the roof stowed.",
+        "metricLabelEn": "Hardtop deployment cycle"
+      },
+      {
+        "id": "chassis",
+        "label": "Chassi & Dinâmica",
+        "title": "Distribuição de peso transaxle 47% dianteira / 53% traseira",
+        "description": "Motor recuado atrás do eixo dianteiro e câmbio montado junto ao diferencial traseiro proporcionam equilíbrio neutro em curvas de alta.",
+        "metricLabel": "0 a 200 km/h",
+        "metricValue": "8,3 s",
+        "titleEn": "Electric power steering paired with Side Slip Control 5.0.",
+        "descriptionEn": "Ferrari Peak Performance (FPP) and Ferrari Power Oversteer (FPO) provide tactile steering feedback right at the limit of rear traction.",
+        "metricLabelEn": "Specific atmospheric output"
+      },
+      {
+        "id": "interior",
+        "label": "Cockpit",
+        "title": "Volante Manettino e display dedicado ao copiloto",
+        "description": "Todos os comandos essenciais concentrados nas mãos do piloto, acompanhados pelo contagiros analógico central e telemetria lateral para o passageiro.",
+        "metricLabel": "Potência específica",
+        "metricValue": "123 cv/litro",
+        "titleEn": "Driver-centric Manettino wheel and passenger telemetry display.",
+        "descriptionEn": "An electric vertical rear glass wind-stop allows occupants to modulate the V12 exhaust crescendo inside the cabin even with the roof closed.",
+        "metricLabelEn": "Maximum engine speed"
+      }
+    ],
+    "assets": {
+      "basePath": "media/ferrari-812-gts",
+      "heroImage": "media/ferrari-812-gts/hero.jpg?v=1798208051785",
+      "cardImage": "media/ferrari-812-gts/card.jpg?v=1798207399145",
+      "profileImage": "media/ferrari-812-gts/profile.png?v=1798045465424",
+      "frontImage": "media/ferrari-812-gts/front.png?v=1798045465614",
+      "rearImage": null,
+      "engineAudio": "media/ferrari-812-gts/engine.ogg?v=1796817456854",
+      "model3d": "media/ferrari-812-gts/model.glb?v=1796658915120",
+      "gallery": [
+        "media/ferrari-812-gts/gallery-1.jpg?v=1798207400089",
+        "media/ferrari-812-gts/gallery-2.jpg?v=1798207400973",
+        "media/ferrari-812-gts/gallery-3.jpg?v=1798207401864"
+      ]
+    }
+  },
+  {
+    "slug": "lamborghini-aventador-svj",
+    "pilotOrder": 3,
+    "name": "Aventador SVJ",
+    "generation": "LP 770-4",
+    "heroBadge": "SVJ",
+    "tagline": "Supremacia aerodinâmica ativa e fúria V12 em estado bruto.",
+    "brandSlug": "lamborghini",
+    "brandName": "Lamborghini",
+    "category": "Superesportivo V12",
+    "engine": "6.5L V12 Aspirado (L539)",
+    "drivetrain": "Tração Integral (AWD Haldex IV)",
+    "transmission": "ISR Automatizada de 7 marchas",
+    "summary": "Ápice da linhagem Super Veloce Jota: monocoque inteiriço em fibra de carbono, vetorização aerodinâmica ativa ALA 2.0 e 770 cv distribuídos nas quatro rodas.",
+    "mediaStatus": "pronto-para-midia",
+    "specsStatus": "Telemetria Oficial Verificada",
+    "telemetry": {
+      "zeroToHundred": 2.8,
+      "powerCv": 770,
+      "topSpeedKmh": 350,
+      "maxRpm": 8500,
+      "torqueNm": 720
+    },
+    "soundProfile": {
+      "architecture": "V12 a 60° com escape elevado leve",
+      "redlineRpm": 8500,
+      "character": "Rugido visceral de baixa contrapressão com ponteiras duplas altas posicionadas a poucos centímetros dos cabeçotes."
+    },
+    "colors": [
+      {
+        "id": "verde-alceo",
+        "name": "Verde Alceo Matt",
+        "hex": "#3B5E3A",
+        "finish": "Acetinado Ad Personam"
+      },
+      {
+        "id": "viola-parsifae",
+        "name": "Viola Parsifae",
+        "hex": "#5D2A73",
+        "finish": "Perolizado"
+      },
+      {
+        "id": "arancio-atlas",
+        "name": "Arancio Atlas",
+        "hex": "#E85D0E",
+        "finish": "Tricamada"
+      },
+      {
+        "id": "giallo-orion",
+        "name": "Giallo Orion",
+        "hex": "#EAB308",
+        "finish": "Perolizado"
+      },
+      {
+        "id": "grigio-telesto",
+        "name": "Grigio Telesto",
+        "hex": "#5E646A",
+        "finish": "Sólido Especial"
+      }
+    ],
+    "wheels": [
+      {
+        "id": "svj-leirion-bronze",
+        "name": "Leirion Forjada Bronze Fosco",
+        "size": "20\"/21\"",
+        "hex": "#8F734C"
+      },
+      {
+        "id": "svj-leirion-black",
+        "name": "Leirion Forjada Preto Brilhante",
+        "size": "20\"/21\"",
+        "hex": "#181A1D"
+      }
+    ],
+    "highlights": [
+      {
+        "tag": "Patente ALA 2.0",
+        "title": "Vetorização aerodinâmica em curvas",
+        "description": "Flaps motorizados abrem ou fecham os canais internos da asa traseira em menos de 500 milissegundos, pressionando apenas a roda interna da curva.",
+        "tagEn": "ALA 2.0 System",
+        "titleEn": "Aerodinamica Lamborghini Attiva with aero vectoring",
+        "descriptionEn": "Motorized flaps open or seal internal carbon ducts in under 500 ms, asymmetrically loading the inner rear wheel through high-speed corners."
+      },
+      {
+        "tag": "Estrutura Monocoque",
+        "title": "Célula de fibra de carbono de 147,5 kg",
+        "description": "Chassi monobloco derivado da competição garante rigidez torcional extrema de 35.000 Nm/grau com portas tesoura icônicas.",
+        "tagEn": "770 hp V12",
+        "titleEn": "Titanium intake valves and lightweight high-mount exhaust",
+        "descriptionEn": "Sant’Agata’s iconic 6.5-liter naturally aspirated V12 fires 720 Nm across all four wheels in brutal ISR gearshifts."
+      },
+      {
+        "tag": "Suspensão Pushrod",
+        "title": "Amortecedores magneto-reológicos horizontais",
+        "description": "Geometria in-board inspirada em monopostos separa o controle de rolagem do amortecimento vertical em zebras e ondulações.",
+        "tagEn": "Carbon Monocoque",
+        "titleEn": "Single-piece carbon-fiber survival cell and pushrod suspension",
+        "descriptionEn": "Formula-inspired horizontal magneto-rheological pushrod dampers separate vertical wheel control from chassis roll."
+      }
+    ],
+    "technicalTabs": [
+      {
+        "id": "exterior",
+        "label": "Exterior",
+        "title": "40% mais downforce que o Aventador SV",
+        "description": "Tomadas laterais ampliadas, capô do motor removível em carbono de engate rápido e perfil ômega traseiro otimizam o resfriamento e a carga vertical.",
+        "metricLabel": "Carga máxima em alta velocidade",
+        "metricValue": "490 kg",
+        "titleEn": "Detached front splitter and omega-shaped carbon rear wing.",
+        "descriptionEn": "Generates 40% more downforce than the Aventador SV while reducing aerodynamic drag coefficient by 1% in high-speed ALA stall mode.",
+        "metricLabelEn": "Downforce gain over SV"
+      },
+      {
+        "id": "chassis",
+        "label": "Chassi & Dinâmica",
+        "title": "Quatro rodas direcionais (LRS) integradas ao sistema LDVA 2.0",
+        "description": "Sensores inerciais leem a dinâmica da carroceria em tempo real para coordenar torque entre eixos, direção traseira e flaps aerodinâmicos.",
+        "metricLabel": "Relação peso-potência",
+        "metricValue": "1,98 kg/cv",
+        "titleEn": "Four-wheel steering synchronized with Lamborghini Dinamica Veicolo Attiva 2.0.",
+        "descriptionEn": "Inertial sensors coordinate Haldex IV torque split, rear-axle steering angle and active aero flaps in real time.",
+        "metricLabelEn": "Power-to-weight ratio"
+      },
+      {
+        "id": "interior",
+        "label": "Cockpit",
+        "title": "Carbon Skin exposto e comando de partida sob tampa vermelha",
+        "description": "Cabine focada na redução de peso com revestimento em Alcantara, alças de abertura de porta em fita e painel TFT configurável nos modos Strada, Sport, Corsa e Ego.",
+        "metricLabel": "Frenagem 100 a 0 km/h",
+        "metricValue": "30,0 m",
+        "titleEn": "Exposed carbon weave, Alcantara shells and fighter-jet starter guard.",
+        "descriptionEn": "Flip the red anodized safety cover on the center tunnel to awaken twelve cylinders behind a TFT telemetry cluster tailored for Corsa mode.",
+        "metricLabelEn": "ISR full-throttle shift time"
+      }
+    ],
+    "assets": {
+      "basePath": "media/lamborghini-aventador-svj",
+      "heroImage": null,
+      "cardImage": "media/lamborghini-aventador-svj/card.jpg?v=1798207405934",
+      "profileImage": "media/lamborghini-aventador-svj/profile.png?v=1798045470536",
+      "frontImage": "media/lamborghini-aventador-svj/front.png?v=1798045471934",
+      "rearImage": null,
+      "engineAudio": "media/lamborghini-aventador-svj/engine.ogg?v=1798047599651",
+      "model3d": "media/lamborghini-aventador-svj/model.glb?v=1796658938480",
+      "gallery": [
+        "media/lamborghini-aventador-svj/gallery-1.jpg?v=1798207406745",
+        "media/lamborghini-aventador-svj/gallery-2.jpg?v=1798207407833",
+        "media/lamborghini-aventador-svj/gallery-3.jpg?v=1798207408607"
+      ]
+    }
+  },
+  {
+    "slug": "toyota-gr-supra",
+    "pilotOrder": 5,
+    "name": "GR Supra",
+    "generation": "A90 (MK5)",
+    "heroBadge": "SUPRA",
+    "tagline": "Proporção áurea de entre-eixos curto e equilíbrio 50:50.",
+    "brandSlug": "toyota",
+    "brandName": "Toyota",
+    "category": "Cupê Esportivo",
+    "engine": "3.0L 6 cil. em linha Twin-Scroll Turbo",
+    "drivetrain": "Tração Traseira (RWD)",
+    "transmission": "Automática Esportiva 8 marchas / Manual iMT 6 marchas",
+    "summary": "Primeiro modelo global desenvolvido pela Toyota Gazoo Racing: capô longo, cabine recuada sobre o eixo traseiro, centro de gravidade mais baixo que um cupê boxer e seis cilindros em linha turbo.",
+    "mediaStatus": "pronto-para-midia",
+    "specsStatus": "Telemetria Oficial Verificada",
+    "telemetry": {
+      "zeroToHundred": 4.1,
+      "powerCv": 387,
+      "topSpeedKmh": 250,
+      "maxRpm": 6500,
+      "torqueNm": 500
+    },
+    "soundProfile": {
+      "architecture": "6 cilindros em linha Twin-Scroll Turbo",
+      "redlineRpm": 6500,
+      "character": "Ronco sedoso e crescente típico do seis-em-linha japonês, pontuado por estalos nítidos de ignição nas reduções em modo Sport."
+    },
+    "colors": [
+      {
+        "id": "prominence-red",
+        "name": "Prominence Red",
+        "hex": "#C8102E",
+        "finish": "Sólido GR"
+      },
+      {
+        "id": "stratosphere-blue",
+        "name": "Stratosphere Blue",
+        "hex": "#1B3B73",
+        "finish": "Metálico"
+      },
+      {
+        "id": "lightning-yellow",
+        "name": "Lightning Yellow",
+        "hex": "#F2C500",
+        "finish": "Sólido Especial"
+      },
+      {
+        "id": "matte-storm-grey",
+        "name": "Matte Storm Grey",
+        "hex": "#52565A",
+        "finish": "Fosco Acetinado"
+      },
+      {
+        "id": "burnout-white",
+        "name": "Absolute Zero White",
+        "hex": "#EDEFF2",
+        "finish": "Metálico"
+      }
+    ],
+    "wheels": [
+      {
+        "id": "supra-forged-gunmetal",
+        "name": "Forjada GR Gunmetal Escuro",
+        "size": "19\"",
+        "hex": "#3B4046"
+      },
+      {
+        "id": "supra-forged-bicolor",
+        "name": "Forjada Bicolor Diamantada",
+        "size": "19\"",
+        "hex": "#AEB4BC"
+      }
+    ],
+    "highlights": [
+      {
+        "tag": "Geometria Áurea",
+        "title": "Relação entre-eixos / bitola de 1,55",
+        "description": "Entre-eixos mais curto que o do GR86 combinado a bitolas largas entrega entrada de curva imediata e controle intuitivo no sobresterço.",
+        "tagEn": "1.55 Golden Ratio",
+        "titleEn": "Short wheelbase and wide track engineered for pure agility",
+        "descriptionEn": "A wheelbase shorter than the GR86 paired with a wide rear stance achieves the 1.55 golden handling ratio prized by Gazoo Racing."
+      },
+      {
+        "tag": "Herança 2000GT",
+        "title": "Teto Double-Bubble e traseira Ducktail",
+        "description": "As duas bossas no teto reduzem a área frontal aerodinâmica enquanto abrem espaço interno para uso de capacete em track days.",
+        "tagEn": "Inline-Six Turbo",
+        "titleEn": "3.0-liter twin-scroll straight-six with 387 hp and 500 Nm",
+        "descriptionEn": "Peak torque arrives at just 1,800 rpm and holds flat across the rev band for immediate corner-exit thrust."
+      },
+      {
+        "tag": "Tração Inteligente",
+        "title": "Diferencial ativo controlado eletronicamente",
+        "description": "Varia continuamente o bloqueio de 0 a 100% tanto em frenagem quanto sob carga plena na saída de curva.",
+        "tagEn": "50:50 Balance",
+        "titleEn": "Exact front-to-rear weight distribution and active differential",
+        "descriptionEn": "Electronically controlled multi-plate rear differential locks from 0 to 100% seamlessly during entry and apex acceleration."
+      }
+    ],
+    "technicalTabs": [
+      {
+        "id": "exterior",
+        "label": "Exterior",
+        "title": "Capô clamshell em alumínio sem linhas de divisão superiores",
+        "description": "Peça frontal única abraça os arcos de roda musculosos e direciona o ar para os radiadores auxiliares e freios Brembo de quatro pistões.",
+        "metricLabel": "Distribuição estática de massa",
+        "metricValue": "50 : 50",
+        "titleEn": "Double-bubble roof and integrated ducktail rear spoiler.",
+        "descriptionEn": "Inspired by the iconic 2000GT, the double-bubble roof reduces frontal area to slice drag while providing helmet clearance on track days.",
+        "metricLabelEn": "Wheelbase-to-track ratio"
+      },
+      {
+        "id": "chassis",
+        "label": "Chassi & Dinâmica",
+        "title": "Rigidez estrutural superior à do supercarro Lexus LFA",
+        "description": "Combinação estratégica de alumínio e aços de ultra-alta resistência permite que a suspensão adaptativa AVS trabalhe com precisão milimétrica.",
+        "metricLabel": "Torque plano disponível",
+        "metricValue": "1.800 a 5.000 rpm",
+        "titleEn": "Aluminum-steel hybrid chassis stiffer than the Lexus LFA.",
+        "descriptionEn": "Adaptive Variable Suspension (AVS) and four-piston Brembo front calipers ensure razor-sharp turn-in and fade-free braking.",
+        "metricLabelEn": "Static weight distribution"
+      },
+      {
+        "id": "interior",
+        "label": "Cockpit",
+        "title": "Cabine assimétrica orientada exclusivamente ao motorista",
+        "description": "Console elevado cria apoio lateral para o joelho direito em curvas de alta carga G, com contagiros tridimensional centralizado.",
+        "metricLabel": "Peso em ordem de marcha",
+        "metricValue": "1.500 kg",
+        "titleEn": "Asymmetric driver pod wrapping controls around the pilot.",
+        "descriptionEn": "High-bolstered Alcantara sport seats, knee pads on the center console and a central digital tachometer keep the driver locked in during high-G corners.",
+        "metricLabelEn": "Full-torque RPM plateau"
+      }
+    ],
+    "assets": {
+      "basePath": "media/toyota-gr-supra",
+      "heroImage": null,
+      "cardImage": "media/toyota-gr-supra/card.jpg?v=1798207413192",
+      "profileImage": "media/toyota-gr-supra/profile.png?v=1796815427356",
+      "frontImage": "media/toyota-gr-supra/front.png?v=1796815427463",
+      "rearImage": null,
+      "engineAudio": "media/toyota-gr-supra/engine.ogg?v=1798047595501",
+      "model3d": "media/toyota-gr-supra/model.glb?v=1796658961373",
+      "gallery": [
+        "media/toyota-gr-supra/gallery-1.jpg?v=1798207414078",
+        "media/toyota-gr-supra/gallery-2.png?v=1798207414920",
+        "media/toyota-gr-supra/gallery-3.jpg?v=1798207415816"
+      ]
+    }
+  },
+  {
+    "slug": "bmw-x6",
+    "pilotOrder": 6,
+    "name": "X6",
+    "generation": "G06 (M60i xDrive)",
+    "heroBadge": "X6",
+    "tagline": "Silhueta pioneira SUV Coupé impulsionada pelo V8 M TwinPower.",
+    "brandSlug": "bmw",
+    "brandName": "BMW",
+    "category": "SUV Coupé",
+    "engine": "4.4L V8 M TwinPower Turbo (S68)",
+    "drivetrain": "Tração Integral (M xDrive)",
+    "transmission": "Steptronic Sport de 8 marchas",
+    "summary": "Na configuração M60i xDrive, o criador do segmento Sports Activity Coupé combina postura imponente, grade iluminada Iconic Glow e o novo motor V8 S68 desenvolvido pela divisão M.",
+    "mediaStatus": "pronto-para-midia",
+    "specsStatus": "Versão M60i xDrive Confirmada",
+    "telemetry": {
+      "zeroToHundred": 4.3,
+      "powerCv": 530,
+      "topSpeedKmh": 250,
+      "maxRpm": 6500,
+      "torqueNm": 750
+    },
+    "soundProfile": {
+      "architecture": "V8 4.4L Hot-V Biturbo (S68)",
+      "redlineRpm": 6500,
+      "character": "Grave encorpado de oito cilindros com coletores cruzados entre bancadas e sistema de escape esportivo M de quatro ponteiras."
+    },
+    "colors": [
+      {
+        "id": "isle-of-man-green",
+        "name": "M Isle of Man Green",
+        "hex": "#13523B",
+        "finish": "Metálico M"
+      },
+      {
+        "id": "brooklyn-grey",
+        "name": "M Brooklyn Grey",
+        "hex": "#888D91",
+        "finish": "Metálico"
+      },
+      {
+        "id": "marina-bay-blue",
+        "name": "M Marina Bay Blue",
+        "hex": "#17469E",
+        "finish": "Metálico"
+      },
+      {
+        "id": "black-sapphire",
+        "name": "Black Sapphire",
+        "hex": "#121417",
+        "finish": "Metálico"
+      },
+      {
+        "id": "mineral-white",
+        "name": "Mineral White",
+        "hex": "#EBECEE",
+        "finish": "Metálico"
+      }
+    ],
+    "wheels": [
+      {
+        "id": "x6-vspoke-jetblack",
+        "name": "M V-Spoke 747M Jet Black",
+        "size": "22\"",
+        "hex": "#1B1E22"
+      },
+      {
+        "id": "x6-starspoke-bicolor",
+        "name": "M Star-Spoke 740M Bicolor",
+        "size": "21\"",
+        "hex": "#9EA4AC"
+      }
+    ],
+    "highlights": [
+      {
+        "tag": "Motor Divisão M",
+        "title": "V8 S68 com turbinas no 'V' quente",
+        "description": "Dois turbocompressores alojados entre as bancadas de cilindros encurtam o caminho dos gases, entregando 750 Nm sem atraso perceptível.",
+        "tagEn": "M TwinPower V8",
+        "titleEn": "4.4-liter cross-bank twin-turbo V8 with 530 hp",
+        "descriptionEn": "Two twin-scroll turbochargers positioned inside the hot-V cylinder valley deliver instant response and 750 Nm of torque."
+      },
+      {
+        "tag": "Presença Noturna",
+        "title": "Grade BMW Iconic Glow e queda fastback",
+        "description": "Iluminação em cascata por fibra óptica destaca a dianteira esculpida, enquanto os ombros traseiros largos acentuam o porte musculoso.",
+        "tagEn": "Iconic Glow & Fastback",
+        "titleEn": "Illuminated kidney grille and muscular SUV Coupé roofline",
+        "descriptionEn": "Broad rear haunches, slim 3D L-shaped LED taillights and M aerodynamic intakes assert unmistakable road presence."
+      },
+      {
+        "tag": "Agilidade de Sedã",
+        "title": "Esterçamento Integral Ativo + Diferencial M Sport",
+        "description": "Eixo traseiro direcional e vetorização traseira de torque mascaram dimensões e massa em serras sinuosas.",
+        "tagEn": "M xDrive + Rear Steer",
+        "titleEn": "Rear-biased intelligent AWD and Integral Active Steering",
+        "descriptionEn": "Combines an electronically controlled M Sport rear differential with rear-wheel steering for sports-sedan agility."
+      }
+    ],
+    "technicalTabs": [
+      {
+        "id": "exterior",
+        "label": "Exterior",
+        "title": "Pacote aerodinâmico M com retrovisores de haste dupla",
+        "description": "Tomadas frontais octogonais em preto brilhante, cortinas de ar funcionais nos para-lamas e quádrupla saída de escape identificam a assinatura M Performance.",
+        "metricLabel": "Rodas traseiras de fábrica",
+        "metricValue": "Até 315/30 R22",
+        "titleEn": "Sculpted coupé silhouette with Iconic Glow illuminated grille.",
+        "descriptionEn": "Air Breathers behind the front wheel arches reduce wheel-well turbulence while quad M exhaust finishers anchor the wide rear stance.",
+        "metricLabelEn": "Twin-turbo V8 torque"
+      },
+      {
+        "id": "chassis",
+        "label": "Chassi & Dinâmica",
+        "title": "Suspensão Adaptativa M Professional com barras ativas",
+        "description": "Estabilizadores eletromecânicos neutralizam a inclinação lateral em tempo real, mantendo a carroceria nivelada em mudanças rápidas de direção.",
+        "metricLabel": "Torque máximo combinado",
+        "metricValue": "750 Nm",
+        "titleEn": "Adaptive M Suspension Professional with active roll stabilization.",
+        "descriptionEn": "48-volt electromechanical anti-roll bars neutralize body lean in fast chicanes without compromising plush highway ride comfort.",
+        "metricLabelEn": "0 to 100 km/h sprint"
+      },
+      {
+        "id": "interior",
+        "label": "Cockpit",
+        "title": "BMW Curved Display inteiriço e acabamento em fibra de carbono",
+        "description": "Painel curvo une tela de instrumentos de 12,3\" e central de 14,9\" sobre uma barra luminosa ambiente interativa e som Bowers & Wilkins.",
+        "metricLabel": "0 a 100 km/h",
+        "metricValue": "4,3 s",
+        "titleEn": "BMW Curved Display and CraftedClarity crystal controls.",
+        "descriptionEn": "A sweeping single-glass curved cockpit unites a 12.3-inch instrument cluster and 14.9-inch control display angled ergonomically toward the driver.",
+        "metricLabelEn": "Curved cockpit architecture"
+      }
+    ],
+    "assets": {
+      "basePath": "media/bmw-x6",
+      "heroImage": null,
+      "cardImage": "media/bmw-x6/card.jpg?v=1798045208139",
+      "profileImage": "media/bmw-x6/profile.png?v=1796815443478",
+      "frontImage": "media/bmw-x6/front.png?v=1796815443680",
+      "rearImage": null,
+      "engineAudio": "media/bmw-x6/engine.ogg?v=1798047577735",
+      "model3d": "media/bmw-x6/model.glb?v=1796658974849",
+      "gallery": [
+        "media/bmw-x6/gallery-1.jpg?v=1798045209218",
+        "media/bmw-x6/gallery-2.jpg?v=1798045210248",
+        "media/bmw-x6/gallery-3.jpg?v=1798045211299"
+      ]
+    }
+  },
+  {
+    "slug": "mercedes-amg-sl-63",
+    "pilotOrder": 7,
+    "name": "SL 63",
+    "generation": "R232 (4MATIC+)",
+    "heroBadge": "SL 63",
+    "tagline": "A lenda Sport Leicht recriada do zero em Affalterbach.",
+    "brandSlug": "mercedes-amg",
+    "brandName": "Mercedes-AMG",
+    "category": "Roadster Esportivo",
+    "engine": "4.0L V8 Biturbo AMG (M177)",
+    "drivetrain": "Tração Integral Variável (4MATIC+)",
+    "transmission": "AMG SPEEDSHIFT MCT 9G",
+    "summary": "Desenvolvido integralmente pela Mercedes-AMG com chassi composto de alumínio exclusivo, retorno da capota clássica de lona em Z, tração integral totalmente variável e V8 montado à mão.",
+    "mediaStatus": "pronto-para-midia",
+    "specsStatus": "Telemetria Oficial Verificada",
+    "telemetry": {
+      "zeroToHundred": 3.6,
+      "powerCv": 585,
+      "topSpeedKmh": 315,
+      "maxRpm": 7000,
+      "torqueNm": 800
+    },
+    "soundProfile": {
+      "architecture": "V8 4.0L Biturbo artesanal ('One Man, One Engine')",
+      "redlineRpm": 7000,
+      "character": "Barítono trovão inconfundível da AMG com válvulas acústicas variáveis que alternam entre cruzeiro refinado e explosões metálicas em Race."
+    },
+    "colors": [
+      {
+        "id": "hyper-blue",
+        "name": "MANUFAKTUR Hyper Blue",
+        "hex": "#0B4F8A",
+        "finish": "Metálico"
+      },
+      {
+        "id": "monza-grey-magno",
+        "name": "MANUFAKTUR Monza Grey Magno",
+        "hex": "#5B5E62",
+        "finish": "Fosco Magno"
+      },
+      {
+        "id": "patagonia-red",
+        "name": "MANUFAKTUR Patagonia Red",
+        "hex": "#9E1B24",
+        "finish": "Metálico Brilhante"
+      },
+      {
+        "id": "sun-yellow",
+        "name": "Sun Yellow",
+        "hex": "#E5B80B",
+        "finish": "Sólido"
+      },
+      {
+        "id": "obsidian-black",
+        "name": "Obsidian Black",
+        "hex": "#121316",
+        "finish": "Metálico"
+      }
+    ],
+    "wheels": [
+      {
+        "id": "amg-cross-black",
+        "name": "AMG Forjada Raios Cruzados Preto Fosco",
+        "size": "21\"",
+        "hex": "#1C1E22"
+      },
+      {
+        "id": "amg-multispoke-silver",
+        "name": "AMG Multirraios Prata Titânio",
+        "size": "21\"",
+        "hex": "#B8BEC5"
+      }
+    ],
+    "highlights": [
+      {
+        "tag": "One Man, One Engine",
+        "title": "V8 M177 assinado pelo engenheiro montador",
+        "description": "Cada motor recebe a plaqueta individual do especialista em Affalterbach, entregando 800 Nm de torque desde 2.500 rpm.",
+        "tagEn": "Handcrafted AMG V8",
+        "titleEn": "4.0L biturbo V8 built under \"One Man, One Engine\"",
+        "descriptionEn": "Assembled by a single master technician in Affalterbach, delivering 585 hp and 800 Nm with dry-sump lubrication."
+      },
+      {
+        "tag": "Chassi Hidráulico",
+        "title": "AMG ACTIVE RIDE CONTROL sem barras físicas",
+        "description": "Circuito hidráulico ativo substitui barras estabilizadoras mecânicas convencionais, unindo conforto de grand tourer a rigidez de pista.",
+        "tagEn": "Bespoke Spaceframe",
+        "titleEn": "Composite aluminum roadster chassis with zero shared parts",
+        "descriptionEn": "Engineered from a blank sheet by Mercedes-AMG with 50% higher torsional rigidity and a lightweight Z-fold acoustic soft top."
+      },
+      {
+        "tag": "Aerodinâmica Ativa",
+        "title": "Perfil inferior oculto de fibra de carbono",
+        "description": "Acima de 80 km/h, um elemento sob o motor desce 40 mm para criar efeito Venturi e colar o eixo dianteiro no asfalto.",
+        "tagEn": "AMG ACTIVE RIDE",
+        "titleEn": "Hydraulic roll stabilization and standard rear-axle steering",
+        "descriptionEn": "Hydraulic elements replace mechanical anti-roll bars while variable 4MATIC+ powers the SL for the first time in its 70-year history."
+      }
+    ],
+    "technicalTabs": [
+      {
+        "id": "exterior",
+        "label": "Exterior",
+        "title": "Grade Panamericana de 14 lâminas verticais e capota leve em Z",
+        "description": "A troca do teto rígido antigo pela capota acústica de três camadas reduziu 21 kg no ponto mais alto do carro, baixando o centro de gravidade.",
+        "metricLabel": "Abertura da capota",
+        "metricValue": "15 s (até 60 km/h)",
+        "titleEn": "Panamericana vertical grille and 5-position active rear spoiler.",
+        "descriptionEn": "The three-layer fabric soft top opens or closes in 15 seconds at speeds up to 60 km/h, lowering the center of gravity by 21 kg.",
+        "metricLabelEn": "Z-fold soft-top operation"
+      },
+      {
+        "id": "chassis",
+        "label": "Chassi & Dinâmica",
+        "title": "Primeiro SL da história com tração 4MATIC+ e eixo traseiro direcional",
+        "description": "Distribuição totalmente variável de torque entre os dois eixos trabalha com embreagem multidisco banhada a óleo no lugar do conversor de torque.",
+        "metricLabel": "Rigidez torcional (+ vs AMG GT Roadster)",
+        "metricValue": "+18%",
+        "titleEn": "Fully variable AMG Performance 4MATIC+ and rear steering.",
+        "descriptionEn": "Continuously distributes torque from 50:50 to 100% rear-wheel drive while pivoting the rear wheels up to 2.5 degrees.",
+        "metricLabelEn": "Handcrafted V8 torque"
+      },
+      {
+        "id": "interior",
+        "label": "Cockpit",
+        "title": "Conceito 'Hyperanalogue' com tela central de inclinação elétrica",
+        "description": "O display vertical ajusta seu ângulo entre 12° e 32° ao toque de um botão para eliminar reflexos solares quando a capota está aberta, somado ao aquecedor de nuca AIRSCARF.",
+        "metricLabel": "Configuração da cabine",
+        "metricValue": "2 + 2 lugares",
+        "titleEn": "2+2 hyper-analog aviation cockpit with tilt-adjustable screen.",
+        "descriptionEn": "The 11.9-inch central touchscreen tilts electrically from 12° to 32° to eliminate sun glare when driving open-top, paired with AIRSCARF neck heating.",
+        "metricLabelEn": "Anti-glare display tilt"
+      }
+    ],
+    "assets": {
+      "basePath": "media/mercedes-amg-sl-63",
+      "heroImage": null,
+      "cardImage": "media/mercedes-amg-sl-63/card.jpg?v=1798207421075",
+      "profileImage": "media/mercedes-amg-sl-63/profile.png?v=1796815454130",
+      "frontImage": "media/mercedes-amg-sl-63/front.png?v=1796815454306",
+      "rearImage": null,
+      "engineAudio": "media/mercedes-amg-sl-63/engine.ogg?v=1798047590039",
+      "model3d": "media/mercedes-amg-sl-63/model.glb?v=1796659000407",
+      "gallery": [
+        "media/mercedes-amg-sl-63/gallery-1.jpg?v=1798207421984",
+        "media/mercedes-amg-sl-63/gallery-2.jpg?v=1798207422802",
+        "media/mercedes-amg-sl-63/gallery-3.jpg?v=1798207423701"
+      ]
+    }
+  },
+  {
+    "slug": "audi-rs-7",
+    "pilotOrder": 8,
+    "name": "RS 7",
+    "generation": "C8 (performance)",
+    "heroBadge": "RS 7",
+    "tagline": "Ombros esculpidos, precisão quattro e devastação V8 biturbo.",
+    "brandSlug": "audi",
+    "brandName": "Audi",
+    "category": "Sportback de Alta Performance",
+    "engine": "4.0L V8 Biturbo TFSI",
+    "drivetrain": "Tração Integral Permanente (quattro)",
+    "transmission": "tiptronic esportiva de 8 marchas",
+    "summary": "Na especificação performance, o cupê de quatro portas da Audi Sport eleva os turbocompressores para 630 cv e 850 Nm sob uma carroceria 40 mm mais larga que a linha convencional.",
+    "mediaStatus": "pronto-para-midia",
+    "specsStatus": "Telemetria Oficial Verificada",
+    "telemetry": {
+      "zeroToHundred": 3.4,
+      "powerCv": 630,
+      "topSpeedKmh": 305,
+      "maxRpm": 6800,
+      "torqueNm": 850
+    },
+    "soundProfile": {
+      "architecture": "V8 4.0L TFSI com escape oval RS Sport",
+      "redlineRpm": 6800,
+      "character": "Pulsação grave e aveludada de oito cilindros amplificada pela redução estratégica de isolamento acústico entre cofre, cabine e traseira."
+    },
+    "colors": [
+      {
+        "id": "nardo-grey",
+        "name": "Nardo Grey",
+        "hex": "#7A7F82",
+        "finish": "Sólido Ícone RS"
+      },
+      {
+        "id": "ascari-blue",
+        "name": "Ascari Blue",
+        "hex": "#1F4E78",
+        "finish": "Metálico RS performance"
+      },
+      {
+        "id": "tango-red",
+        "name": "Tango Red",
+        "hex": "#B31921",
+        "finish": "Metálico"
+      },
+      {
+        "id": "mythos-black",
+        "name": "Mythos Black",
+        "hex": "#131417",
+        "finish": "Metálico"
+      },
+      {
+        "id": "daytona-grey",
+        "name": "Daytona Grey Fosco",
+        "hex": "#4B4F54",
+        "finish": "Efeito Fosco"
+      }
+    ],
+    "wheels": [
+      {
+        "id": "rs7-lightweight-gold",
+        "name": "Forjada Aliviada RS Ouro Neodímio Fosco",
+        "size": "22\"",
+        "hex": "#A99260"
+      },
+      {
+        "id": "rs7-lightweight-black",
+        "name": "Forjada Aliviada RS Cinza Fosco Escuro",
+        "size": "22\"",
+        "hex": "#2A2E33"
+      }
+    ],
+    "highlights": [
+      {
+        "tag": "Turbos Maiores",
+        "title": "Pressão elevada para 2,6 bar absolutos",
+        "description": "Novos turbocompressores adicionam 30 cv e 50 Nm extras frente ao RS 7 padrão, cravando 0 a 100 km/h em 3,4 segundos em qualquer clima.",
+        "tagEn": "Widebody Authority",
+        "titleEn": "40 mm wider RS blister fenders over coupe-like four-door lines",
+        "descriptionEn": "Only the hood, roof, front doors and tailgate are shared with the A7 — every other panel is bespoke widebody Audi Sport sheetmetal."
+      },
+      {
+        "tag": "Postura Widebody",
+        "title": "Apenas teto, portas dianteiras e tampa traseira vêm do A7",
+        "description": "Para-lamas alargados em 20 mm de cada lado, grade Singleframe tridimensional sem moldura e ponteiras ovais assinam o design Audi Sport.",
+        "tagEn": "Biturbo V8 Power",
+        "titleEn": "4.0-liter TFSI twin-turbo V8 unleashing 630 hp and 850 Nm",
+        "descriptionEn": "Larger turbochargers and raised boost pressure propel the four-door grand tourer from 0 to 100 km/h in up to 3.4 seconds."
+      },
+      {
+        "tag": "Trilhos Mecânicos",
+        "title": "Diferencial central mecânico + diferencial traseiro esportivo",
+        "description": "Reparte 40:60 em condição normal e envia até 85% da força para trás com vetorização ativa na roda externa da curva.",
+        "tagEn": "quattro + DRC",
+        "titleEn": "Permanent mechanical quattro with Dynamic Ride Control",
+        "descriptionEn": "Diagonally cross-linked hydraulic damper lines counteract pitch and roll instantaneously without electronic delay."
+      }
+    ],
+    "technicalTabs": [
+      {
+        "id": "exterior",
+        "label": "Exterior",
+        "title": "Faróis HD Matrix LED com Audi Laser Light de longo alcance",
+        "description": "Identificados pelo elemento interno azul anodizado, dobram o alcance do facho alto acima de 70 km/h e executam coreografia luminosa RS ao destravar.",
+        "metricLabel": "Largura dos para-lamas",
+        "metricValue": "+40 mm (Widebody)",
+        "titleEn": "Frameless coupe doors, frameless Singleframe grille and HD Matrix Laser LEDs.",
+        "descriptionEn": "Signature blue-accented laser headlights double high-beam range while an active rear spoiler deploys automatically above 120 km/h.",
+        "metricLabelEn": "RS widebody track expansion"
+      },
+      {
+        "id": "chassis",
+        "label": "Chassi & Dinâmica",
+        "title": "Suspensão RS Plus com Dynamic Ride Control (DRC) hidráulico diagonal",
+        "description": "Linhas de óleo conectadas em X entre amortecedores opostos combatem mergulho em frenagens fortes e rolagem lateral sem atraso eletrônico.",
+        "metricLabel": "Redução nas rodas forjadas 22\"",
+        "metricValue": "-20 kg não suspensos",
+        "titleEn": "quattro sport differential and dynamic all-wheel steering.",
+        "descriptionEn": "Can route up to 70% of power forward or 85% to the rear axle, actively over-speeding the outer rear wheel to eliminate understeer.",
+        "metricLabelEn": "Peak twin-turbo torque"
+      },
+      {
+        "id": "interior",
+        "label": "Cockpit",
+        "title": "Botões RS1 / RS2 no volante e Virtual Cockpit modo Runway",
+        "description": "Mostrador gráfico em formato de pista de decolagem inspirada em caças exibe torque, potência instantânea, forças G e indicador de troca de marcha.",
+        "metricLabel": "Torque máximo",
+        "metricValue": "850 Nm",
+        "titleEn": "RS1 / RS2 steering-wheel modes and runway-style Virtual Cockpit.",
+        "descriptionEn": "Valcona honeycomb-perforated RS sport seats and dual haptic glass touchscreens pair grand-touring luxury with instant RS drive-mode recall.",
+        "metricLabelEn": "0 to 100 km/h launch"
+      }
+    ],
+    "assets": {
+      "basePath": "media/audi-rs-7",
+      "heroImage": null,
+      "cardImage": "media/audi-rs-7/card.jpg?v=1798207429129",
+      "profileImage": "media/audi-rs-7/profile.png?v=1796815466439",
+      "frontImage": "media/audi-rs-7/front.png?v=1796815466574",
+      "rearImage": null,
+      "engineAudio": "media/audi-rs-7/engine.ogg?v=1796817468006",
+      "model3d": "media/audi-rs-7/model.glb?v=1796659020052",
+      "gallery": [
+        "media/audi-rs-7/gallery-1.jpg?v=1798207430070",
+        "media/audi-rs-7/gallery-2.jpg?v=1798207430871",
+        "media/audi-rs-7/gallery-3.jpg?v=1798207431715"
+      ]
+    }
+  }
+]

@@ -39,7 +39,7 @@ function BrandLogo({ slug = '', size = 20, className = '' }) {
   if (!usarFallbackVetorial) {
     return (
       <img
-        src={`/media/brands/${marca}.png?v=1798206408874`}
+        src={`${import.meta.env.BASE_URL}media/brands/${marca}.png?v=1798206408874`}
         alt=""
         aria-hidden="true"
         draggable={false}

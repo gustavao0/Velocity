@@ -29,6 +29,7 @@ function App() {
   useGlobalDragScroll();
 
   useEffect(() => {
+    if (import.meta.env.VITE_STATIC_API === 'true') return;
     try {
       if (localStorage.getItem(CHAVE_CORRECAO_FRONTAL) === 'ok') return;
     } catch {
