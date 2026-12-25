@@ -282,25 +282,6 @@ function Configurator() {
                 {veiculo.brandName} <strong>{veiculo.name}</strong>
               </h1>
             </div>
-
-            <form className="cfg-code-loader" onSubmit={aoCarregarPorCodigo}>
-              <input
-                type="text"
-                value={codigoBusca}
-                onChange={(e) => setCodigoBusca(e.target.value)}
-                placeholder={tx(
-                  'Carregar Velocity Code (ex: VEL-...)',
-                  'Load Velocity Code (e.g. VEL-...)'
-                )}
-                aria-label={tx(
-                  'Carregar configuração por código',
-                  'Load build by Velocity Code'
-                )}
-              />
-              <button type="submit">
-                {tx('Carregar', 'Load')}
-              </button>
-            </form>
           </div>
 
           <div

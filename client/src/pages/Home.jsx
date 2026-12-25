@@ -384,17 +384,18 @@ function Home() {
                 <button
                   key={marca.slug}
                   type="button"
-                  className={`ph-brand-chip ${
+                  title={marca.name}
+                  aria-label={marca.name}
+                  className={`ph-brand-chip is-logo-only ${
                     marcaAtiva === marca.slug ? 'is-active' : ''
                   }`}
                   onClick={() => setMarcaAtiva(marca.slug)}
                 >
                   <BrandLogo
                     slug={marca.slug}
-                    size={18}
+                    size={30}
                     className="ph-brand-chip-logo"
                   />
-                  <span>{marca.name}</span>
                 </button>
               ))}
             </div>

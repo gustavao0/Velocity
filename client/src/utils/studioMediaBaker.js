@@ -170,7 +170,7 @@ export async function repararRecortesDeCostas(
       const autoInverter = detectarDirecaoFrenteX(preparado.orientationGroup);
       // Soma Math.PI (180°) para colocar a dianteira em +X (frente real e perfil apontando para a direita)
       preparado.orientationGroup.rotation.y =
-        ((autoInverter ? Math.PI : 0) + Math.PI) % (Math.PI * 2);
+        (typeof preparado.baseYaw === "number" ? preparado.baseYaw : ((autoInverter ? Math.PI : 0) + Math.PI) % (Math.PI * 2));
 
       palco.add(preparado.root);
 

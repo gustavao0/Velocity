@@ -412,6 +412,31 @@ app.post(
   }
 );
 
+// velocity-fast-3d-static: entrega acelerada para WebAssembly DRACO e malhas .GLB
+app.use(
+  '/draco',
+  express.static(path.join(PASTA_CLIENTE, 'public/draco'), {
+    maxAge: '7d',
+    immutable: true,
+  })
+);
+
+app.use(
+  '/media',
+  (req, res, next) => {
+    if (req.query && req.query.v) {
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+    } else {
+      res.setHeader('Cache-Control', 'public, no-cache');
+    }
+    next();
+  },
+  express.static(PASTA_MEDIA_PUBLICA, {
+    etag: true,
+    lastModified: true,
+  })
+);
+
 // 404 exclusivo para rotas /api inexistentes
 app.use('/api', (req, res) => {
   res.status(404).json({

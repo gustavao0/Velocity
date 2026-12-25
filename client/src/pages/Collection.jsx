@@ -154,7 +154,9 @@ function Collection() {
               <button
                 key={marca.slug}
                 type="button"
-                className={`p-filter-pill ${
+                title={marca.name}
+                aria-label={marca.name}
+                className={`p-filter-pill is-logo-only ${
                   marcaAtiva === marca.slug ? 'is-active' : ''
                 }`}
                 aria-pressed={marcaAtiva === marca.slug}
@@ -162,10 +164,9 @@ function Collection() {
               >
                 <BrandLogo
                   slug={marca.slug}
-                  size={17}
+                  size={29}
                   className="p-filter-brand-logo"
                 />
-                <span>{marca.name}</span>
               </button>
             ))}
           </div>

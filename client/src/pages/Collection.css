@@ -141,3 +141,32 @@
     grid-template-columns: 1fr;
   }
 }
+/* Botões de filtro apenas com o emblema oficial sem fundo */
+.p-filter-pill {
+  min-height: 46px;
+}
+
+.p-filter-pill.is-logo-only {
+  min-width: 74px;
+  height: 46px;
+  padding: 0 1rem;
+  justify-content: center;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  color: #0e0f12;
+}
+
+.p-filter-pill.is-logo-only:hover {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.p-filter-pill.is-logo-only.is-active {
+  background-color: #ffffff;
+  color: #0e0f12;
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.42), 0 10px 24px rgba(0, 0, 0, 0.35);
+  transform: translateY(-2px);
+}

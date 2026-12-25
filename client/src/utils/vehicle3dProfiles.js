@@ -1,14 +1,10 @@
-﻿import * as THREE from 'three';
+import * as THREE from 'three';
 
 function luminanciaCor(cor) {
   if (!cor) return 1;
   return 0.299 * cor.r + 0.587 * cor.g + 0.114 * cor.b;
 }
 
-/**
- * Reduz texturas 4K/8K exageradas antes do upload para a GPU,
- * eliminando travamentos de 3 a 5 segundos ao abrir ou trocar veículos.
- */
 function otimizarTexturaGpu(tex, limiteMax = 1024) {
   if (!tex || !tex.image) return;
   const img = tex.image;
@@ -31,15 +27,10 @@ function otimizarTexturaGpu(tex, limiteMax = 1024) {
     tex.image = canvas;
     tex.needsUpdate = true;
   } catch {
-    // Mantém textura original caso o navegador bloqueie leitura de canvas
+    // Mantem textura original caso o navegador bloqueie leitura de canvas
   }
 }
 
-/**
- * Remove cores assadas na textura (ex.: verde nas rodas do 911 GT3 RS, vermelho fixo
- * na carroceria ou preto travado nas rodas da X6), preservando frestas, sombras AO e decalques.
- * Se a textura for apenas um quadrado de cor chapada sem sombras reais, retorna null.
- */
 function criarMapaLuminanciaNeutro(texOriginal) {
   if (!texOriginal || !texOriginal.image) return null;
   const img = texOriginal.image;
@@ -87,7 +78,6 @@ function criarMapaLuminanciaNeutro(texOriginal) {
     }
     const desvioPadrao = Math.sqrt(somaVar / amostras.length);
 
-    // Textura de cor sólida chapada (sem AO nem decalques): usar material físico puro
     if (desvioPadrao < 11) {
       return null;
     }
@@ -124,7 +114,7 @@ function criarMapaLuminanciaNeutro(texOriginal) {
 
 export function aplicarAcabamentoPintura(material, corHex, acabamento = '') {
   if (!material) return;
-  const texto = acabamento.toLowerCase();
+  const texto = String(acabamento || '').toLowerCase();
   if (material.color && corHex) {
     material.color.set(corHex);
   }
@@ -138,37 +128,37 @@ export function aplicarAcabamentoPintura(material, corHex, acabamento = '') {
     texto.includes('satin') ||
     texto.includes('acetinado')
   ) {
-    material.metalness = 0.36;
-    material.roughness = 0.43;
+    material.metalness = 0.34;
+    material.roughness = 0.42;
     material.clearcoat = 0.18;
-    material.clearcoatRoughness = 0.38;
+    material.clearcoatRoughness = 0.36;
   } else if (
     texto.includes('perolizado') ||
     texto.includes('pearl') ||
     texto.includes('tricamada') ||
     texto.includes('triple')
   ) {
-    material.metalness = corClara ? 0.28 : 0.56;
-    material.roughness = corClara ? 0.22 : 0.17;
-    material.clearcoat = 0.92;
-    material.clearcoatRoughness = 0.07;
+    material.metalness = corClara ? 0.24 : 0.48;
+    material.roughness = corClara ? 0.20 : 0.16;
+    material.clearcoat = 0.94;
+    material.clearcoatRoughness = 0.06;
   } else if (
-    texto.includes('metálico') ||
+    texto.includes('met\u00e1lico') ||
     texto.includes('metalico') ||
     texto.includes('metallic')
   ) {
-    material.metalness = corClara ? 0.42 : 0.72;
-    material.roughness = corClara ? 0.22 : 0.19;
+    material.metalness = corClara ? 0.34 : 0.58;
+    material.roughness = corClara ? 0.20 : 0.18;
     material.clearcoat = 0.96;
     material.clearcoatRoughness = 0.05;
   } else {
-    material.metalness = 0.18;
-    material.roughness = 0.17;
-    material.clearcoat = 0.96;
+    material.metalness = 0.16;
+    material.roughness = 0.15;
+    material.clearcoat = 0.98;
     material.clearcoatRoughness = 0.04;
   }
 
-  material.envMapIntensity = corClara ? 0.76 : 1.18;
+  material.envMapIntensity = corClara ? 0.82 : 1.18;
   material.needsUpdate = true;
 }
 
@@ -255,7 +245,7 @@ function ocultarCenarioExternoDoModelo(gltfCena) {
     const matNome = Array.isArray(obj.material)
       ? obj.material.map((m) => m?.name || '').join(' ')
       : obj.material?.name || '';
-    const contexto = `${obj.name || ''} ${obj.parent?.name || ''} ${matNome}`.toLowerCase();
+    const contexto = ((obj.name || '') + ' ' + (obj.parent?.name || '') + ' ' + matNome).toLowerCase();
 
     if (NOMES_CENARIO.some((p) => contexto.includes(p))) {
       obj.visible = false;
@@ -288,19 +278,836 @@ function ocultarCenarioExternoDoModelo(gltfCena) {
   }
 }
 
+function identificarModeloDedicado(gltfCena, slug = '') {
+  const s = String(slug || '').toLowerCase();
+  if (
+    s === 'ferrari-812-gts' ||
+    s === 'audi-rs-7' ||
+    s === 'lamborghini-aventador-svj' ||
+    s === 'mercedes-amg-sl-63'
+  ) {
+    return s;
+  }
+
+  let detectado = null;
+  gltfCena.traverse((obj) => {
+    if (detectado || !obj.isMesh || !obj.material) return;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    for (const m of mats) {
+      const n = m?.name || '';
+      if (n.includes('Ferrari_812GTSRewardRecycled_')) {
+        detectado = 'ferrari-812-gts';
+        break;
+      }
+      if (n.includes('AAudi_RS7SportbackRewardRecycled_')) {
+        detectado = 'audi-rs-7';
+        break;
+      }
+      if (n.startsWith('SL63MI_')) {
+        detectado = 'mercedes-amg-sl-63';
+        break;
+      }
+      if (n === 'CARROSSERIE' || n === 'pneu.005') {
+        detectado = 'lamborghini-aventador-svj';
+        break;
+      }
+    }
+  });
+
+  return detectado;
+}
+
+/**
+ * Separa geometricamente Pneu (borracha preta fosca) e Aro (roda metalica personalizavel)
+ * em modelos Forza onde ambos compartilham um unico material 3DWheel.
+ */
+function separarPneuEAroPorGeometria(gltfCena, predicadoMatRoda, rodaHex, wheelMaterials) {
+  gltfCena.updateMatrixWorld(true);
+  const malhasAlvo = [];
+  let matReferencia = null;
+
+  gltfCena.traverse((obj) => {
+    if (!obj.visible || !obj.isMesh || !obj.geometry || !obj.material) return;
+    if (Array.isArray(obj.material)) return;
+    if (predicadoMatRoda(obj.material.name || '')) {
+      malhasAlvo.push(obj);
+      if (!matReferencia) matReferencia = obj.material;
+    }
+  });
+
+  if (!malhasAlvo.length || !matReferencia) return;
+
+  const quadrantes = {};
+  const vTemp = new THREE.Vector3();
+
+  for (const obj of malhasAlvo) {
+    const pos = obj.geometry.attributes?.position;
+    if (!pos) continue;
+    const passo = Math.max(1, Math.floor(pos.count / 120));
+
+    for (let i = 0; i < pos.count; i += passo) {
+      vTemp.fromBufferAttribute(pos, i).applyMatrix4(obj.matrixWorld);
+      const qKey = (vTemp.x >= 0 ? 'F_' : 'R_') + (vTemp.z >= 0 ? 'R' : 'L');
+      if (!quadrantes[qKey]) {
+        quadrantes[qKey] = {
+          minX: Infinity,
+          maxX: -Infinity,
+          minY: Infinity,
+          maxY: -Infinity,
+        };
+      }
+      const q = quadrantes[qKey];
+      if (vTemp.x < q.minX) q.minX = vTemp.x;
+      if (vTemp.x > q.maxX) q.maxX = vTemp.x;
+      if (vTemp.y < q.minY) q.minY = vTemp.y;
+      if (vTemp.y > q.maxY) q.maxY = vTemp.y;
+    }
+  }
+
+  Object.values(quadrantes).forEach((q) => {
+    q.cx = (q.minX + q.maxX) * 0.5;
+    q.cy = (q.minY + q.maxY) * 0.5;
+    q.rOuter = Math.max(0.22, Math.max(q.maxX - q.minX, q.maxY - q.minY) * 0.5);
+  });
+
+  const matRoda = new THREE.MeshPhysicalMaterial({
+    name: (matReferencia.name || 'wheel') + '_velocity_rim',
+    color: rodaHex || '#cfd4d9',
+    map: null,
+    normalMap: matReferencia.normalMap || null,
+    metalness: 0.85,
+    roughness: 0.20,
+    clearcoat: 0.58,
+    clearcoatRoughness: 0.12,
+    envMapIntensity: 1.28,
+    side: THREE.DoubleSide,
+    vertexColors: false,
+  });
+  wheelMaterials.push(matRoda);
+
+  const matPneu = new THREE.MeshPhysicalMaterial({
+    name: (matReferencia.name || 'wheel') + '_velocity_tire',
+    color: '#16181d',
+    map: null,
+    normalMap: matReferencia.normalMap || null,
+    metalness: 0.05,
+    roughness: 0.86,
+    clearcoat: 0.04,
+    clearcoatRoughness: 0.45,
+    envMapIntensity: 0.52,
+    side: THREE.DoubleSide,
+    vertexColors: false,
+  });
+
+  const boxObj = new THREE.Box3();
+  const ctrObj = new THREE.Vector3();
+
+  for (const obj of malhasAlvo) {
+    const geo = obj.geometry;
+    const pos = geo.attributes?.position;
+    if (!pos || pos.count < 3) continue;
+
+    boxObj.setFromObject(obj);
+    boxObj.getCenter(ctrObj);
+    const qKey = (ctrObj.x >= 0 ? 'F_' : 'R_') + (ctrObj.z >= 0 ? 'R' : 'L');
+    const q = quadrantes[qKey];
+    if (!q) {
+      obj.material = matRoda;
+      continue;
+    }
+
+    const raiosVert = new Float32Array(pos.count);
+    let minR = Infinity;
+    let maxR = -Infinity;
+
+    for (let i = 0; i < pos.count; i += 1) {
+      vTemp.fromBufferAttribute(pos, i).applyMatrix4(obj.matrixWorld);
+      const r = Math.hypot(vTemp.x - q.cx, vTemp.y - q.cy);
+      raiosVert[i] = r;
+      if (r < minR) minR = r;
+      if (r > maxR) maxR = r;
+    }
+
+    const limiarAro = q.rOuter * 0.848;
+
+    // 1. Malha inteiramente dentro do diametro do aro (raios, cubo, calota, parafusos)
+    if (maxR <= limiarAro) {
+      obj.material = matRoda;
+      continue;
+    }
+
+    // 2. Malha inteiramente no anel externo da borracha (blocos da banda de rodagem / carcaca)
+    if (minR >= q.rOuter * 0.70) {
+      obj.material = matPneu;
+      continue;
+    }
+
+    // 3. Malha mista: separa ilhas conectadas de triangulos entre Aro e Pneu
+    const idxAttr = geo.index;
+    const totalIndices = idxAttr ? idxAttr.count : pos.count;
+    const totalTris = Math.floor(totalIndices / 3);
+
+    const pai = new Int32Array(pos.count);
+    for (let i = 0; i < pos.count; i += 1) pai[i] = i;
+
+    function acharRaiz(x) {
+      let r = x;
+      while (pai[r] !== r) r = pai[r];
+      let c = x;
+      while (c !== r) {
+        const prox = pai[c];
+        pai[c] = r;
+        c = prox;
+      }
+      return r;
+    }
+
+    function unir(a, b) {
+      const ra = acharRaiz(a);
+      const rb = acharRaiz(b);
+      if (ra !== rb) pai[rb] = ra;
+    }
+
+    for (let t = 0; t < totalTris; t += 1) {
+      const base = t * 3;
+      const a = idxAttr ? idxAttr.getX(base) : base;
+      const b = idxAttr ? idxAttr.getX(base + 1) : base + 1;
+      const c = idxAttr ? idxAttr.getX(base + 2) : base + 2;
+      unir(a, b);
+      unir(b, c);
+    }
+
+    const compMinR = new Float32Array(pos.count).fill(Infinity);
+    const compMaxR = new Float32Array(pos.count).fill(0);
+
+    for (let i = 0; i < pos.count; i += 1) {
+      const r = acharRaiz(i);
+      const rv = raiosVert[i];
+      if (rv < compMinR[r]) compMinR[r] = rv;
+      if (rv > compMaxR[r]) compMaxR[r] = rv;
+    }
+
+    const indicesRoda = [];
+    const indicesPneu = [];
+
+    for (let t = 0; t < totalTris; t += 1) {
+      const base = t * 3;
+      const a = idxAttr ? idxAttr.getX(base) : base;
+      const b = idxAttr ? idxAttr.getX(base + 1) : base + 1;
+      const c = idxAttr ? idxAttr.getX(base + 2) : base + 2;
+
+      const raiz = acharRaiz(a);
+      let ehPneu = false;
+
+      if (compMaxR[raiz] <= limiarAro) {
+        ehPneu = false;
+      } else if (compMinR[raiz] >= q.rOuter * 0.68) {
+        ehPneu = true;
+      } else {
+        const rMedio = (raiosVert[a] + raiosVert[b] + raiosVert[c]) / 3;
+        ehPneu = rMedio > q.rOuter * 0.805;
+      }
+
+      if (ehPneu) {
+        indicesPneu.push(a, b, c);
+      } else {
+        indicesRoda.push(a, b, c);
+      }
+    }
+
+    if (indicesPneu.length === 0) {
+      obj.material = matRoda;
+    } else if (indicesRoda.length === 0) {
+      obj.material = matPneu;
+    } else {
+      const geoNova = geo.clone();
+      const totalNovo = indicesRoda.length + indicesPneu.length;
+      const ArrTipo = pos.count <= 65535 ? Uint16Array : Uint32Array;
+      const bufferIndices = new ArrTipo(totalNovo);
+      bufferIndices.set(indicesRoda, 0);
+      bufferIndices.set(indicesPneu, indicesRoda.length);
+
+      geoNova.setIndex(new THREE.BufferAttribute(bufferIndices, 1));
+      geoNova.clearGroups();
+      geoNova.addGroup(0, indicesRoda.length, 0);
+      geoNova.addGroup(indicesRoda.length, indicesPneu.length, 1);
+
+      obj.geometry = geoNova;
+      obj.material = [matRoda, matPneu];
+    }
+  }
+}
+
+function substituirMateriaisNaCena(gltfCena, substituidor) {
+  const cache = new Map();
+
+  gltfCena.traverse((obj) => {
+    if (!obj.visible || !obj.isMesh || !obj.material) return;
+
+    const mapear = (mat) => {
+      if (!mat) return mat;
+      if (cache.has(mat)) return cache.get(mat);
+      const res = substituidor(mat, obj) || mat;
+      cache.set(mat, res);
+      return res;
+    };
+
+    if (Array.isArray(obj.material)) {
+      obj.material = obj.material.map(mapear);
+    } else {
+      obj.material = mapear(obj.material);
+    }
+  });
+}
+
+function aplicarPerfil4ModelosDedicados(modeloId, gltfCena, corHex, rodaHex, acabamento) {
+  const paintMaterials = [];
+  const wheelMaterials = [];
+  const headlightMaterials = [];
+  const taillightMaterials = [];
+  let baseYaw = 0;
+
+  function criarPinturaCarroceria(matAntigo) {
+    const novo = new THREE.MeshPhysicalMaterial({
+      name: (matAntigo.name || 'body') + '_velocity_paint',
+      color: corHex || '#d5001c',
+      map: null,
+      normalMap: matAntigo.normalMap || null,
+      aoMap: matAntigo.aoMap || null,
+      aoMapIntensity: matAntigo.aoMapIntensity ?? 1,
+      side: THREE.DoubleSide,
+      vertexColors: false,
+    });
+    aplicarAcabamentoPintura(novo, corHex, acabamento);
+    paintMaterials.push(novo);
+    return novo;
+  }
+
+  function criarVidroEscuro(nome, opacidade = 0.74) {
+    return new THREE.MeshPhysicalMaterial({
+      name: nome + '_velocity_glass',
+      color: '#0a0e15',
+      metalness: 0.18,
+      roughness: 0.04,
+      transparent: true,
+      opacity: opacidade,
+      envMapIntensity: 1.35,
+      side: THREE.DoubleSide,
+      vertexColors: false,
+    });
+  }
+
+  if (modeloId === 'ferrari-812-gts') {
+    baseYaw = Math.PI;
+    separarPneuEAroPorGeometria(
+      gltfCena,
+      (nome) => nome.includes('3DWheel'),
+      rodaHex,
+      wheelMaterials
+    );
+
+    substituirMateriaisNaCena(gltfCena, (mat) => {
+      const n = mat.name || '';
+      if (n.endsWith('_velocity_rim') || n.endsWith('_velocity_tire')) return mat;
+
+      if (n.includes('2020Paint_Material')) {
+        return criarPinturaCarroceria(mat);
+      }
+
+      if (n.includes('2020Coloured_Material')) {
+        return new THREE.MeshPhysicalMaterial({
+          name: n,
+          color: '#111318',
+          metalness: 0.22,
+          roughness: 0.24,
+          clearcoat: 0.45,
+          clearcoatRoughness: 0.18,
+          side: THREE.DoubleSide,
+          vertexColors: false,
+        });
+      }
+
+      if (n.includes('2020Base_Material') || n.includes('SeatBelt_Material')) {
+        return new THREE.MeshStandardMaterial({
+          name: n,
+          color: '#0c0d11',
+          metalness: 0.06,
+          roughness: 0.86,
+          side: THREE.DoubleSide,
+          vertexColors: false,
+        });
+      }
+
+      if (n.includes('LicensePlateDefaultA')) {
+        mat.transparent = true;
+        mat.opacity = 0;
+        mat.depthWrite = false;
+        mat.vertexColors = false;
+        return mat;
+      }
+
+      if (n.includes('Window_Material') || n.includes('WindowInside_Material')) {
+        return criarVidroEscuro(n, n.includes('Inside') ? 0.45 : 0.74);
+      }
+
+      if (n.includes('Calliper')) {
+        return new THREE.MeshPhysicalMaterial({
+          name: n,
+          color: '#f2ae00',
+          metalness: 0.22,
+          roughness: 0.14,
+          clearcoat: 0.9,
+          side: THREE.DoubleSide,
+          vertexColors: false,
+        });
+      }
+
+      if (n.includes('LightA_Material')) {
+        mat.vertexColors = false;
+        if ('metalness' in mat) mat.metalness = 0.16;
+        if ('roughness' in mat) mat.roughness = 0.15;
+        return mat;
+      }
+
+      if (n.includes('LightEmissiveA')) {
+        mat.vertexColors = false;
+        mat.depthWrite = false;
+        return mat;
+      }
+
+      mat.vertexColors = false;
+      return mat;
+    });
+  } else if (modeloId === 'audi-rs-7') {
+    baseYaw = 0;
+    separarPneuEAroPorGeometria(
+      gltfCena,
+      (nome) => nome.includes('3DWheel'),
+      rodaHex,
+      wheelMaterials
+    );
+
+    substituirMateriaisNaCena(gltfCena, (mat) => {
+      const n = mat.name || '';
+      if (n.endsWith('_velocity_rim') || n.endsWith('_velocity_tire')) return mat;
+
+      if (n.includes('2020Paint_Material')) {
+        return criarPinturaCarroceria(mat);
+      }
+
+      if (n.includes('2020Coloured_Material')) {
+        if ('metalness' in mat) mat.metalness = 0.42;
+        if ('roughness' in mat) mat.roughness = 0.22;
+        return mat;
+      }
+
+      if (n === 'red_glass') {
+        return new THREE.MeshPhysicalMaterial({
+          name: n,
+          color: '#9e000a',
+          metalness: 0.08,
+          roughness: 0.05,
+          transparent: true,
+          opacity: 0.56,
+          envMapIntensity: 1.3,
+          side: THREE.DoubleSide,
+        });
+      }
+
+      if (n.includes('Window_Material')) {
+        return criarVidroEscuro(n, 0.76);
+      }
+
+      if (n.includes('LightA_Material')) {
+        if ('metalness' in mat) mat.metalness = 0.18;
+        if ('roughness' in mat) mat.roughness = 0.15;
+        return mat;
+      }
+
+      if (n.includes('CalliperG_')) {
+        return new THREE.MeshPhysicalMaterial({
+          name: n,
+          color: '#c90a14',
+          metalness: 0.25,
+          roughness: 0.16,
+          clearcoat: 0.88,
+          side: THREE.DoubleSide,
+        });
+      }
+
+      if ('metalness' in mat && mat.map && mat.metalness > 0.48) {
+        mat.metalness = 0.36;
+      }
+      return mat;
+    });
+  } else if (modeloId === 'lamborghini-aventador-svj') {
+    baseYaw = Math.PI;
+
+    substituirMateriaisNaCena(gltfCena, (mat) => {
+      const n = mat.name || '';
+
+      if (n === 'CARROSSERIE') {
+        return criarPinturaCarroceria(mat);
+      }
+
+      if (n === 'Rim_Texture') {
+        const matRoda = new THREE.MeshPhysicalMaterial({
+          name: 'svj_velocity_wheel',
+          color: rodaHex || '#191b20',
+          map: null,
+          metalness: 0.85,
+          roughness: 0.20,
+          clearcoat: 0.58,
+          clearcoatRoughness: 0.12,
+          envMapIntensity: 1.28,
+          side: THREE.DoubleSide,
+          vertexColors: false,
+        });
+        wheelMaterials.push(matRoda);
+        return matRoda;
+      }
+
+      if (n === 'pneu.005') {
+        return new THREE.MeshStandardMaterial({
+          name: n,
+          color: '#15171c',
+          metalness: 0.04,
+          roughness: 0.88,
+          side: THREE.DoubleSide,
+          vertexColors: false,
+        });
+      }
+
+      if (n === 'PZEO') {
+        mat.vertexColors = false;
+        if ('metalness' in mat) mat.metalness = 0.05;
+        if ('roughness' in mat) mat.roughness = 0.76;
+        return mat;
+      }
+
+      // Substitui os filetes vermelhos fixos por carbono acetinado escuro que combina com qualquer cor
+      if (n === 'BLEU_DETAILS') {
+        return new THREE.MeshPhysicalMaterial({
+          name: n,
+          color: '#16181e',
+          metalness: 0.28,
+          roughness: 0.34,
+          clearcoat: 0.35,
+          side: THREE.DoubleSide,
+          vertexColors: false,
+        });
+      }
+
+      // Veda frestas internas com preto fosco absorvente (sem reflexo cinza de HDRI)
+      if (
+        n === 'PRFD_LBACK' ||
+        n === 'MetalDark' ||
+        n === 'BLACK' ||
+        n === 'Black_Texture.001' ||
+        n === 'Black_Texture.002' ||
+        n === 'Material.044' ||
+        n === 'Material.005' ||
+        n === 'Material.068'
+      ) {
+        return new THREE.MeshStandardMaterial({
+          name: n,
+          color: '#060709',
+          metalness: 0.04,
+          roughness: 0.92,
+          envMapIntensity: 0.08,
+          side: THREE.DoubleSide,
+          vertexColors: false,
+        });
+      }
+
+      if (n === 'CARBONE') {
+        return new THREE.MeshPhysicalMaterial({
+          name: n,
+          color: '#14161b',
+          metalness: 0.32,
+          roughness: 0.34,
+          clearcoat: 0.4,
+          side: THREE.DoubleSide,
+          vertexColors: false,
+        });
+      }
+
+      if (n === 'GLASS') {
+        return criarVidroEscuro(n, 0.86);
+      }
+
+      if (n === 'GlassLights') {
+        return new THREE.MeshPhysicalMaterial({
+          name: n,
+          color: '#eef4ff',
+          metalness: 0.05,
+          roughness: 0.03,
+          transparent: true,
+          opacity: 0.24,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          vertexColors: false,
+        });
+      }
+
+      if (n === 'HdLightsLens' || n === 'LightEmissiveWhite' || n === 'GlassWhite') {
+        const luz = new THREE.MeshStandardMaterial({
+          name: n,
+          color: '#f2f6ff',
+          emissive: new THREE.Color('#e6f0ff'),
+          emissiveIntensity: 0.72,
+          metalness: 0.1,
+          roughness: 0.16,
+          side: THREE.DoubleSide,
+          vertexColors: false,
+        });
+        headlightMaterials.push(luz);
+        return luz;
+      }
+
+      if (n === 'GlassRedLights' || n === 'Material.006') {
+        const lanterna = new THREE.MeshStandardMaterial({
+          name: n,
+          color: '#b8000e',
+          emissive: new THREE.Color('#ff141c'),
+          emissiveIntensity: 0.95,
+          metalness: 0.1,
+          roughness: 0.18,
+          side: THREE.DoubleSide,
+          vertexColors: false,
+        });
+        taillightMaterials.push(lanterna);
+        return lanterna;
+      }
+
+      if (n === 'GlassOrangeLights') {
+        return new THREE.MeshStandardMaterial({
+          name: n,
+          color: '#d45500',
+          metalness: 0.1,
+          roughness: 0.16,
+          side: THREE.DoubleSide,
+          vertexColors: false,
+        });
+      }
+
+      if (n === 'Chrome' || n === 'Aluminum' || n === 'MetalExhaustTextured') {
+        return new THREE.MeshStandardMaterial({
+          name: n,
+          color: n === 'MetalExhaustTextured' ? '#7a808c' : '#bfc6d0',
+          metalness: 0.88,
+          roughness: 0.22,
+          side: THREE.DoubleSide,
+          vertexColors: false,
+        });
+      }
+
+      if (n === 'material') {
+        mat.vertexColors = false;
+        mat.side = THREE.DoubleSide;
+        if ('metalness' in mat) mat.metalness = 0.24;
+        if ('roughness' in mat) mat.roughness = 0.46;
+        return mat;
+      }
+
+      mat.vertexColors = false;
+      mat.side = THREE.DoubleSide;
+      return mat;
+    });
+  } else if (modeloId === 'mercedes-amg-sl-63') {
+    baseYaw = 0;
+
+    substituirMateriaisNaCena(gltfCena, (mat) => {
+      const n = mat.name || '';
+
+      // Unico material da lataria externa da SL 63
+      if (n === 'Material') {
+        return criarPinturaCarroceria(mat);
+      }
+
+      // Rodas AMG
+      if (n === 'SL63MI_ChangeA_Rim1') {
+        const mapaNeutro = criarMapaLuminanciaNeutro(mat.map);
+        const matRoda = new THREE.MeshPhysicalMaterial({
+          name: 'sl63_velocity_wheel',
+          color: rodaHex || '#cfd4d9',
+          map: mapaNeutro,
+          normalMap: mat.normalMap || null,
+          metalness: 0.85,
+          roughness: 0.21,
+          clearcoat: 0.55,
+          clearcoatRoughness: 0.14,
+          envMapIntensity: 1.28,
+          side: THREE.DoubleSide,
+        });
+        wheelMaterials.push(matRoda);
+        return matRoda;
+      }
+
+      // Pneus de borracha fosca (corrige metalness=1.0 original)
+      if (n === 'SL63MI_Tyre_02') {
+        if ('metalness' in mat) mat.metalness = 0.06;
+        if ('roughness' in mat) mat.roughness = 0.85;
+        return mat;
+      }
+
+      // Grade frontal Panamericana, colmeias inferiores e entradas de ar (nunca pintadas da cor do carro!)
+      if (
+        n === 'Material.001' ||
+        n === 'Material.004' ||
+        n === 'Material.003' ||
+        n === 'Material.011'
+      ) {
+        return new THREE.MeshStandardMaterial({
+          name: n,
+          color: '#15181f',
+          metalness: 0.34,
+          roughness: 0.40,
+          envMapIntensity: 0.92,
+          side: THREE.DoubleSide,
+        });
+      }
+
+      if (n === 'Material.005') {
+        return new THREE.MeshPhysicalMaterial({
+          name: n,
+          color: '#0b0c10',
+          metalness: 0.2,
+          roughness: 0.08,
+          clearcoat: 0.9,
+          side: THREE.DoubleSide,
+        });
+      }
+
+      // Estrela Mercedes frontal na grade + frisos cromados + espelhos
+      if (
+        n === 'badge' ||
+        n === 'Material.012' ||
+        n === 'Material.013' ||
+        n === 'SL63MI_Mirror1'
+      ) {
+        return new THREE.MeshPhysicalMaterial({
+          name: n,
+          color: '#e8edf5',
+          metalness: 0.95,
+          roughness: 0.08,
+          clearcoat: 0.6,
+          envMapIntensity: 1.5,
+          side: THREE.DoubleSide,
+        });
+      }
+
+      // Aletas verticais cromadas da grade, emblemas e ponteiras AMG
+      if (n === 'SL63MI_Exhaust1') {
+        if ('metalness' in mat) mat.metalness = 0.86;
+        if ('roughness' in mat) mat.roughness = 0.19;
+        mat.envMapIntensity = 1.38;
+        return mat;
+      }
+
+      if (n === 'SL63MI_Logo1') {
+        if ('metalness' in mat) mat.metalness = 0.45;
+        if ('roughness' in mat) mat.roughness = 0.24;
+        return mat;
+      }
+
+      // Capota conversivel de lona preta (preserva trama normalMap, nunca pintada)
+      if (n === 'SL63MI_Roof_Cloth1') {
+        return new THREE.MeshStandardMaterial({
+          name: n,
+          color: '#15161b',
+          normalMap: mat.normalMap || null,
+          metalness: 0.03,
+          roughness: 0.90,
+          side: THREE.DoubleSide,
+        });
+      }
+
+      if (n === 'SL63MI_Carbon_A1') {
+        return new THREE.MeshPhysicalMaterial({
+          name: n,
+          color: '#17191f',
+          normalMap: mat.normalMap || null,
+          metalness: 0.35,
+          roughness: 0.28,
+          clearcoat: 0.65,
+          side: THREE.DoubleSide,
+        });
+      }
+
+      // Lente cristalina dos farois (remove pelicula preta de 46% que apagava os farois)
+      if (n === 'SL63MI_Glass_Light1') {
+        return new THREE.MeshPhysicalMaterial({
+          name: n,
+          color: '#f4f8ff',
+          metalness: 0.04,
+          roughness: 0.03,
+          transparent: true,
+          opacity: 0.18,
+          depthWrite: false,
+          envMapIntensity: 1.4,
+          side: THREE.DoubleSide,
+        });
+      }
+
+      if (n === 'SL63MI_Light1') {
+        if ('metalness' in mat) mat.metalness = 0.20;
+        if ('roughness' in mat) mat.roughness = 0.14;
+        return mat;
+      }
+
+      if (n === 'SL63MI_Glass1') {
+        return criarVidroEscuro(n, 0.72);
+      }
+
+      if (n === 'Material.010') {
+        mat.transparent = true;
+        mat.opacity = 0;
+        mat.depthWrite = false;
+        return mat;
+      }
+
+      if (n === 'Material.009') {
+        const lanterna = new THREE.MeshStandardMaterial({
+          name: n,
+          color: '#990008',
+          emissive: new THREE.Color('#e6121a'),
+          emissiveIntensity: 0.95,
+          metalness: 0.1,
+          roughness: 0.2,
+          side: THREE.DoubleSide,
+        });
+        taillightMaterials.push(lanterna);
+        return lanterna;
+      }
+
+      return mat;
+    });
+  }
+
+  return {
+    baseYaw,
+    paintMaterials,
+    wheelMaterials,
+    headlightMaterials,
+    taillightMaterials,
+  };
+}
+
 export function prepararModeloGLB(
   gltfCena,
   corHex,
   rodaHex,
   acabamento,
-  animacoes = []
+  animacoes = [],
+  slug = ''
 ) {
   const wrapper = new THREE.Group();
   const grupoOrientacao = new THREE.Group();
   grupoOrientacao.add(gltfCena);
   wrapper.add(grupoOrientacao);
 
-  // 1. Limpa cenários externos e normaliza orientação/escala (4.65m apoiado em Y = 0)
+  // 1. Limpa cenarios externos e normaliza orientacao/escala (4.65m apoiado em Y = 0)
   ocultarCenarioExternoDoModelo(gltfCena);
 
   const caixaInicial = calcularCaixaVisivel(gltfCena);
@@ -329,7 +1136,10 @@ export function prepararModeloGLB(
   gltfCena.position.y -= caixaFinal.min.y;
   gltfCena.updateMatrixWorld(true);
 
-  // 2. Otimiza texturas pesadas na GPU e converte materiais Unlit (MeshBasicMaterial) para PBR real
+  const modeloDedicado = identificarModeloDedicado(gltfCena, slug);
+  const limiteTexBase = modeloDedicado ? 1024 : 2048;
+
+  // 2. Otimiza texturas pesadas na GPU e converte materiais Unlit para PBR real
   const texturasProcessadas = new Set();
   const basicConvertidos = new Map();
 
@@ -340,7 +1150,7 @@ export function prepararModeloGLB(
       if (!mat) return mat;
       if (mat.map && !texturasProcessadas.has(mat.map)) {
         texturasProcessadas.add(mat.map);
-        otimizarTexturaGpu(mat.map, 2048);
+        otimizarTexturaGpu(mat.map, limiteTexBase);
       }
       ['normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'].forEach((k) => {
         if (mat[k] && !texturasProcessadas.has(mat[k])) {
@@ -375,7 +1185,54 @@ export function prepararModeloGLB(
     }
   });
 
-  // 3. Passagem 1: Analisa geometria, posição espacial (zonas das 4 rodas) e materiais
+  // =========================================================
+  // ROTA DEDICADA: FERRARI 812 GTS, AUDI RS 7, SVJ E AMG SL 63
+  // =========================================================
+  if (modeloDedicado) {
+    const dedicado = aplicarPerfil4ModelosDedicados(
+      modeloDedicado,
+      gltfCena,
+      corHex,
+      rodaHex,
+      acabamento
+    );
+
+    grupoOrientacao.rotation.y = dedicado.baseYaw;
+
+    const sinalFrente = dedicado.baseYaw ? -1 : 1;
+    const frenteX = tamFinal.x * 0.47 * sinalFrente;
+    const alvoFrenteX = (tamFinal.x * 0.47 + 4.5) * sinalFrente;
+    const alturaFarolY = Math.max(0.42, tamFinal.y * 0.48);
+    const afastamentoZ = Math.max(0.45, tamFinal.z * 0.32);
+
+    const spotEsq = new THREE.SpotLight(0xeef5ff, 2.4, 9, 0.48, 0.7, 1.4);
+    spotEsq.position.set(frenteX, alturaFarolY, -afastamentoZ);
+    spotEsq.target.position.set(alvoFrenteX, 0, -afastamentoZ * 1.12);
+    grupoOrientacao.add(spotEsq, spotEsq.target);
+
+    const spotDir = new THREE.SpotLight(0xeef5ff, 2.4, 9, 0.48, 0.7, 1.4);
+    spotDir.position.set(frenteX, alturaFarolY, afastamentoZ);
+    spotDir.target.position.set(alvoFrenteX, 0, afastamentoZ * 1.12);
+    grupoOrientacao.add(spotDir, spotDir.target);
+
+    return {
+      root: wrapper,
+      orientationGroup: grupoOrientacao,
+      baseYaw: dedicado.baseYaw,
+      dimensions: tamFinal,
+      animations: animacoes,
+      paintMaterials: dedicado.paintMaterials,
+      wheelMaterials: dedicado.wheelMaterials,
+      headlightMaterials: dedicado.headlightMaterials,
+      taillightMaterials: dedicado.taillightMaterials,
+      headlightSpots: [spotEsq, spotDir],
+      wheels: [],
+    };
+  }
+
+  // =========================================================
+  // ROTA ORIGINAL INTOCADA: PORSCHE 911 GT3 RS, GR SUPRA E BMW X6
+  // =========================================================
   const REGEX_LUZ =
     /\b(headlight|headlights|taillight|taillights|rearlight|brakelight|foglight|drl|farol|farois|lanterna|lamp|lamps|blinker|indicator|turnsignal)\b|head_light|tail_light|brake_light|rear_light|fog_light/i;
   const REGEX_LENTE_FAROL =
@@ -415,7 +1272,6 @@ export function prepararModeloGLB(
     const maxSpan = Math.max(sz.x, sz.y, sz.z);
     const diamXY = Math.max(sz.x, sz.y);
 
-    // Zona geométrica individual das 4 rodas (para carro normalizado em 4.65m)
     const naZonaRodaIndividual =
       Math.abs(ctr.x) > 0.72 &&
       Math.abs(ctr.x) < 2.02 &&
@@ -426,7 +1282,6 @@ export function prepararModeloGLB(
       sz.z < 0.76 &&
       Math.abs(sz.x - sz.y) < 0.34;
 
-    // Zona geométrica para malhas onde os 4 aros foram unidos em 1 único objeto 3D
     const pareceQuatroArosUnidos =
       box.min.y >= 0.045 &&
       box.min.y <= 0.27 &&
@@ -488,7 +1343,6 @@ export function prepararModeloGLB(
 
   const ehModeloMultimaterial = todosMateriais.size >= 3;
 
-  // 4. Classificação de Rodas (Semântica + Fallback Espacial nas 4 zonas de roda)
   const wheelMaterials = [];
   const cacheClonesRoda = new Map();
   const materiaisRodaOriginais = new Set();
@@ -501,7 +1355,7 @@ export function prepararModeloGLB(
       : matAntigo.map || null;
 
     const matRoda = new THREE.MeshPhysicalMaterial({
-      name: `${matAntigo.name || 'rim'}_velocity_wheel`,
+      name: (matAntigo.name || 'rim') + '_velocity_wheel',
       color: rodaHex || '#cfd4d9',
       map: mapaNeutro,
       normalMap: matAntigo.normalMap || null,
@@ -521,14 +1375,13 @@ export function prepararModeloGLB(
     return matRoda;
   }
 
-  // 4A. Detecção semântica de aros de roda
   registrosMalha.forEach((reg) => {
     const { obj, cadeiaNomes, naZonaRodaIndividual, pareceQuatroArosUnidos } = reg;
 
     const substituirSeAro = (mat) => {
       if (!mat) return mat;
       const nomeMat = (mat.name || '').toLowerCase();
-      const ctx = `${nomeMat} ${cadeiaNomes}`;
+      const ctx = nomeMat + ' ' + cadeiaNomes;
 
       if (
         REGEX_PNEU.test(ctx) ||
@@ -561,7 +1414,6 @@ export function prepararModeloGLB(
     }
   });
 
-  // 4B. Fallback espacial caso o artista tenha nomeado tudo como Object_1 / Material.001
   if (wheelMaterials.length === 0 && ehModeloMultimaterial) {
     const diamRef = maxDiametroZonaRoda || 0.72;
 
@@ -576,7 +1428,7 @@ export function prepararModeloGLB(
 
       const aplicarFallbackRoda = (mat) => {
         if (!mat) return mat;
-        const ctx = `${(mat.name || '').toLowerCase()} ${cadeiaNomes}`;
+        const ctx = (mat.name || '').toLowerCase() + ' ' + cadeiaNomes;
         if (
           REGEX_PNEU.test(ctx) ||
           REGEX_FREIO.test(ctx) ||
@@ -588,7 +1440,6 @@ export function prepararModeloGLB(
         const st = statsMaterial.get(mat);
         if (st && st.areaForaRoda > st.areaZonaRoda * 0.25) return mat;
 
-        // Evita confundir pneu preto fosco externo com o aro caso tenham o mesmo diâmetro
         const lum = luminanciaCor(mat.color);
         if (!mat.map && lum < 0.16 && (mat.metalness ?? 0) < 0.25 && diamXY > diamRef * 0.86) {
           return mat;
@@ -605,7 +1456,6 @@ export function prepararModeloGLB(
     });
   }
 
-  // 5. Acabamento físico de Vidros, Faróis, Pneus, Grades/Trim e seleção da Pintura da Carroceria
   const headlightMaterials = [];
   const taillightMaterials = [];
   const materiaisNaoPintaveis = new Set([...wheelMaterials, ...materiaisRodaOriginais]);
@@ -614,14 +1464,13 @@ export function prepararModeloGLB(
 
   gltfCena.traverse((obj) => {
     if (!obj.visible || !obj.isMesh || !obj.material) return;
-    const nomeNo = `${obj.name || ''} ${obj.parent?.name || ''}`.toLowerCase();
+    const nomeNo = ((obj.name || '') + ' ' + (obj.parent?.name || '')).toLowerCase();
 
     const processarMaterial = (mat) => {
       if (!mat || wheelMaterials.includes(mat)) return mat;
       const nomeMat = (mat.name || '').toLowerCase();
-      const ctx = `${nomeMat} ${nomeNo}`;
+      const ctx = nomeMat + ' ' + nomeNo;
 
-      // Lentes transparentes de faróis
       if (REGEX_LENTE_FAROL.test(ctx)) {
         materiaisNaoPintaveis.add(mat);
         const lente = new THREE.MeshPhysicalMaterial({
@@ -636,7 +1485,6 @@ export function prepararModeloGLB(
         return lente;
       }
 
-      // Faróis e lanternas (acesos suavemente em padrão de showroom)
       if (REGEX_LUZ.test(ctx)) {
         materiaisNaoPintaveis.add(mat);
         if (
@@ -658,7 +1506,6 @@ export function prepararModeloGLB(
         return mat;
       }
 
-      // Vidros automotivos fumê realistas
       if (REGEX_VIDRO.test(ctx)) {
         materiaisNaoPintaveis.add(mat);
         const matVidro = new THREE.MeshPhysicalMaterial({
@@ -673,7 +1520,6 @@ export function prepararModeloGLB(
         return matVidro;
       }
 
-      // Pneus de borracha fosca escura
       if (REGEX_PNEU.test(ctx)) {
         materiaisNaoPintaveis.add(mat);
         if (!mat.map && mat.color && luminanciaCor(mat.color) > 0.28) {
@@ -684,13 +1530,11 @@ export function prepararModeloGLB(
         return mat;
       }
 
-      // Freios e pinças
       if (REGEX_FREIO.test(ctx)) {
         materiaisNaoPintaveis.add(mat);
         return mat;
       }
 
-      // Cromados
       if (/\b(chrome|cromado)\b|chrome_|_chrome/i.test(ctx)) {
         materiaisNaoPintaveis.add(mat);
         if (!mat.map && mat.color) {
@@ -701,7 +1545,6 @@ export function prepararModeloGLB(
         return mat;
       }
 
-      // Grades, interior, carbono, plásticos e chassi inferior
       if (REGEX_TRIM_PROTEGIDO.test(ctx)) {
         materiaisNaoPintaveis.add(mat);
         if (!mat.map && mat.color && luminanciaCor(mat.color) > 0.68) {
@@ -722,7 +1565,6 @@ export function prepararModeloGLB(
     }
   });
 
-  // 6. Identificação precisa da Pintura Principal + Painéis Irmãos (portas, para-choques, capô)
   statsMaterial.forEach((st, mat) => {
     if (materiaisNaoPintaveis.has(mat) || mat.transparent) return;
     if (st.areaForaRoda <= 0.05) return;
@@ -731,7 +1573,7 @@ export function prepararModeloGLB(
     const nomesJuntos = st.nomesMalhas.join(' ');
     const ehPinturaExplicita =
       (REGEX_PINTURA_EXPLICITA.test(nomeMat) ||
-        ( st.nomesMalhas.length > 0 &&
+        (st.nomesMalhas.length > 0 &&
           st.nomesMalhas.every((n) => REGEX_PINTURA_EXPLICITA.test(n)))) &&
       !/interior|caliper|wheel|rim|trim|plastic|underbody|glass|engine/i.test(nomeMat);
 
@@ -743,7 +1585,7 @@ export function prepararModeloGLB(
       mat,
       area: st.areaForaRoda,
       maxSpan: st.maxSpan,
-      temNomePainel: REGEX_PAINEL_CARROCERIA.test(`${nomeMat} ${nomesJuntos}`),
+      temNomePainel: REGEX_PAINEL_CARROCERIA.test(nomeMat + ' ' + nomesJuntos),
     });
   });
 
@@ -757,7 +1599,6 @@ export function prepararModeloGLB(
     paintSourceMaterials.add(candidatosCarroceria[0].mat);
   }
 
-  // Agrupa painéis irmãos (ex.: para-choques/portas separados com a mesma cor base da carroceria)
   const matReferencia = [...paintSourceMaterials][0];
   if (matReferencia?.color && candidatosCarroceria.length > 1) {
     const stRef = statsMaterial.get(matReferencia);
@@ -783,7 +1624,7 @@ export function prepararModeloGLB(
       : matAntigo.map || null;
 
     const novoMat = new THREE.MeshPhysicalMaterial({
-      name: `${matAntigo.name || 'body'}_velocity_paint`,
+      name: (matAntigo.name || 'body') + '_velocity_paint',
       color: corHex || '#d5001c',
       map: mapaPintura,
       normalMap: matAntigo.normalMap || null,
@@ -806,7 +1647,6 @@ export function prepararModeloGLB(
     paintMaterials.push(novoMat);
   });
 
-  // Feixes sutis frontais fixos de showroom
   const frenteX = tamFinal.x * 0.47;
   const alturaFarolY = Math.max(0.42, tamFinal.y * 0.48);
   const afastamentoZ = Math.max(0.45, tamFinal.z * 0.32);
@@ -824,6 +1664,7 @@ export function prepararModeloGLB(
   return {
     root: wrapper,
     orientationGroup: grupoOrientacao,
+    baseYaw: 0,
     dimensions: tamFinal,
     animations: animacoes,
     paintMaterials,

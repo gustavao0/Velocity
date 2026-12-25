@@ -46,7 +46,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 54%;
+  object-position: 64% 56%;
   opacity: 0.9;
   animation: phHeroStudioMotion 18s ease-in-out infinite alternate;
   will-change: transform;
@@ -921,4 +921,33 @@
   .ph-journey-actions {
     grid-template-columns: 1fr;
   }
+}
+/* Botões de filtro apenas com o emblema oficial sem fundo */
+.ph-brand-chip {
+  min-height: 48px;
+}
+
+.ph-brand-chip.is-logo-only {
+  min-width: 78px;
+  height: 48px;
+  padding: 0 1.05rem;
+  justify-content: center;
+  border-radius: 8px;
+  background-color: #ffffff;
+  border: 1.5px solid rgba(14, 15, 18, 0.14);
+  box-shadow: 0 4px 12px rgba(10, 12, 16, 0.04);
+}
+
+.ph-brand-chip.is-logo-only:hover {
+  border-color: rgba(14, 15, 18, 0.45);
+  box-shadow: 0 8px 18px rgba(10, 12, 16, 0.09);
+  transform: translateY(-2px);
+}
+
+.ph-brand-chip.is-logo-only.is-active {
+  background-color: #ffffff;
+  color: #0e0f12;
+  border-color: #0e0f12;
+  box-shadow: 0 0 0 1.5px #0e0f12, 0 10px 22px rgba(10, 12, 16, 0.14);
+  transform: translateY(-2px);
 }

@@ -429,7 +429,6 @@ function VehicleDetails() {
   const fotosReais = [
     ...(veiculo.assets?.gallery || []),
     veiculo.assets?.cardImage,
-    veiculo.assets?.heroImage,
   ].filter(Boolean);
 
   const abasTecnicas = veiculo.technicalTabs || [];
